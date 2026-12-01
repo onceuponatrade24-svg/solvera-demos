@@ -93,6 +93,14 @@ export function SeguimientoVentas({
   const [llamadas, setLlamadas] = useState<Record<string, Llamada>>({});
   const [avisoGuardado, setAvisoGuardado] = useState(true);
   const [modo, setModo] = useState<Modo>("cargando");
+  const [google, setGoogle] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/santiago/reunion", { headers: { "x-codigo": codigo }, cache: "no-store" })
+      .then((x) => x.json())
+      .then((d) => setGoogle(!!d?.google))
+      .catch(() => setGoogle(false));
+  }, [codigo]);
   const [errorRed, setErrorRed] = useState("");
   const pendientes = useRef(new Set<string>());
 
@@ -371,14 +379,13 @@ export function SeguimientoVentas({
                     />
                   </td>
                   <td className="px-3 py-1.5">
-                    <a
-                      href={calendarioUrl(r, l)}
-                      target="_blank"
-                      rel="noopener"
-                      className="inline-flex whitespace-nowrap rounded-full border border-line2 px-3 py-1 text-[12.5px] font-bold text-ink hover:border-solar hover:text-solar"
-                    >
-                      Agendar
-                    </a>
+                    <AgendarMeet
+                      r={r}
+                      l={l}
+                      codigo={codigo}
+                      google={google}
+                      guardar={(cambio) => actualizar(r.id, cambio)}
+                    />
                   </td>
                 </tr>
               );
@@ -428,6 +435,111 @@ function SelectorEstatus({ valor, cambiar, cliente }: { valor: Estatus; cambiar:
           </button>
         );
       })}
+    </div>
+  );
+}
+
+const BOTON =
+  "inline-flex whitespace-nowrap rounded-full border border-line2 px-3 py-1 text-[12.5px] font-bold text-ink hover:border-solar hover:text-solar disabled:opacity-60";
+
+function fechaBonita(v?: string) {
+  const m = (v ?? "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (!m) return "";
+  const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  return `${+m[3]} de ${meses[+m[2] - 1]} a las ${m[4]}:${m[5]}`;
+}
+
+/**
+ * Con Google conectado: crea la reunión de Meet (Dirección organiza, Edgar invitado,
+ * transcripción automática). Sin Google: abre Google Calendar con los datos llenos.
+ */
+function AgendarMeet({
+  r,
+  l,
+  codigo,
+  google,
+  guardar,
+}: {
+  r: Registro;
+  l: Llamada;
+  codigo: string;
+  google: boolean;
+  guardar: (c: Partial<Llamada>) => void;
+}) {
+  const [estado, setEstado] = useState<"" | "creando">("");
+  const [msg, setMsg] = useState("");
+
+  if (l.meet) {
+    const texto = `Hola ${r.cliente.split(" ")[0]}, te comparto la liga de nuestra videollamada${
+      fechaBonita(l.videollamada) ? ` del ${fechaBonita(l.videollamada)}` : ""
+    }: ${l.meet}`;
+    return (
+      <div className="grid w-[170px] gap-1 text-[12.5px]">
+        <span className="font-bold text-ok">✓ Meet agendado</span>
+        <a href={l.meet} target="_blank" rel="noopener" className="font-semibold text-ink underline-offset-2 hover:underline">
+          Abrir Meet
+        </a>
+        {r.celular && (
+          <a href={`${waUrl(r.celular)}?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener" className="font-semibold text-ok underline-offset-2 hover:underline">
+            Mandar liga al cliente
+          </a>
+        )}
+        {l.meetEvento && (
+          <a href={l.meetEvento} target="_blank" rel="noopener" className="text-muted underline-offset-2 hover:underline">
+            Ver en calendario
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  if (!google) {
+    return (
+      <a href={calendarioUrl(r, l)} target="_blank" rel="noopener" className={BOTON}>
+        Agendar
+      </a>
+    );
+  }
+
+  const crear = async () => {
+    if (!l.videollamada) {
+      setMsg("Primero pon fecha y hora en Videollamada.");
+      return;
+    }
+    setEstado("creando");
+    setMsg("");
+    try {
+      const p = precioDe(l.producto, l.nivelWeb);
+      const res = await fetch("/api/santiago/reunion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-codigo": codigo },
+        body: JSON.stringify({
+          inicio: l.videollamada,
+          cliente: r.cliente,
+          celular: r.celular,
+          ciudad: r.ciudad,
+          producto: l.producto && PRODUCTOS.includes(l.producto) ? `${l.producto}${l.nivelWeb ? ` (${l.nivelWeb})` : ""}` : "",
+          precio: p ? `${p.precio}${p.nota ? ` (${p.nota})` : ""}` : "",
+          comentario: l.comentario ?? "",
+        }),
+      });
+      const d = await res.json().catch(() => null);
+      if (!res.ok || !d?.meet) throw new Error(d?.error || "No se pudo crear la reunión.");
+      guardar({ meet: d.meet, meetEvento: d.evento ?? "" });
+      if (d.aviso) setMsg(d.aviso);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "No se pudo crear la reunión.");
+    } finally {
+      setEstado("");
+    }
+  };
+
+  return (
+    <div className="grid w-[170px] gap-1">
+      <button type="button" onClick={crear} disabled={estado === "creando"} className={BOTON}>
+        {estado === "creando" ? "Creando Meet…" : "Agendar Meet"}
+      </button>
+      {msg && <span className="text-[12px] font-semibold text-warn">{msg}</span>}
     </div>
   );
 }

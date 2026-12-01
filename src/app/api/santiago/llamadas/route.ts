@@ -46,6 +46,8 @@ export async function POST(req: Request) {
       comentario: limpiar(l.comentario, 500),
       videollamada: limpiar(l.videollamada, 16),
       nivelWeb: limpiar(l.nivelWeb, 60),
+      meet: /^https:\/\/meet\.google\.com\/[a-z-]+$/.test(String(l.meet ?? "")) ? l.meet : "",
+      meetEvento: /^https:\/\/www\.google\.com\/calendar\//.test(String(l.meetEvento ?? "")) ? limpiar(l.meetEvento, 300) : "",
       cambio: new Date().toISOString(),
     };
   }

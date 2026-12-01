@@ -162,7 +162,18 @@ function sinRepetidos(lista: Registro[]): Registro[] {
 /* ---------- llamadas (se guardan en el navegador) ---------- */
 
 export type Estatus = "" | "seguimiento" | "no-seguimiento";
-export type Llamada = { fecha: string; estatus: Estatus; producto?: string; nivelWeb?: string; comentario?: string; videollamada?: string };
+export type Llamada = {
+  fecha: string;
+  estatus: Estatus;
+  producto?: string;
+  nivelWeb?: string;
+  comentario?: string;
+  videollamada?: string;
+  /** Liga de Google Meet creada desde el tablero */
+  meet?: string;
+  /** Liga al evento en Google Calendar */
+  meetEvento?: string;
+};
 
 /** Soluciones de Solvera que se le pueden ofrecer al cliente (mismas que en el dashboard). */
 export const PRODUCTOS: string[] = [PAGINAS_WEB.nombre, ...SOLUCIONES.map((s) => s.nombre), "Otro"];
@@ -192,7 +203,7 @@ export function precioDe(producto?: string, nivelWeb?: string): { precio: string
  * Calendario compartido del equipo: si se pone un correo aquí, se agrega como invitado
  * a cada videollamada que agende Santiago. Vacío = solo en el calendario de quien agenda.
  */
-export const CALENDARIO_EQUIPO = "solveralabs.ai@gmail.com";
+export const CALENDARIO_EQUIPO = "direccion@solveralabs.com.mx";
 
 const LLAVE = "santiago-llamadas-v1";
 
