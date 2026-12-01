@@ -109,7 +109,7 @@ export function armarRegistros(hojas: Record<string, string[][]>): Registro[] {
         medio: v(f, c.medio) || "PUBLICIDAD",
         cliente,
         celular: v(f, c.cel),
-        ciudad: v(f, c.ciudad),
+        ciudad: ciudadNormal(v(f, c.ciudad)),
         nota: c.origen >= 0 ? v(f, c.coment) : "",
         compras: 1,
         origenes: [o],
@@ -223,4 +223,36 @@ export function guardarLlamadas(l: Record<string, Llamada>) {
   } catch {
     return false;
   }
+}
+
+// Ciudad escrita de muchas formas ("Gdl", "Guadalajara", "Querétaro"/"Queretaro") → un solo nombre para filtrar.
+const ALIAS_CIUDAD: Record<string, string> = {
+  cdmx: "CDMX", "ciudad de mexico": "CDMX", df: "CDMX",
+  gdl: "Guadalajara", guadalara: "Guadalajara",
+  mty: "Monterrey", slp: "San Luis Potosí", mid: "Mérida",
+  vallarta: "Puerto Vallarta", "playa del carnen": "Playa del Carmen", cuancun: "Cancún",
+  "c d obregon": "Ciudad Obregón", "cd obregon": "Ciudad Obregón",
+  "cd juarez": "Ciudad Juárez", juarez: "Ciudad Juárez",
+  "cd victoria": "Ciudad Victoria", "cd acuna": "Ciudad Acuña",
+  "chihuahua chihuahua": "Chihuahua", "tepic nayarit": "Tepic",
+  "edo mexico": "Estado de México", edomex: "Estado de México",
+  cabo: "Los Cabos", "cabo san lucas": "Los Cabos",
+};
+const CON_ACENTO: Record<string, string> = {
+  queretaro: "Querétaro", leon: "León", cancun: "Cancún", torreon: "Torreón", merida: "Mérida",
+  "san luis potosi": "San Luis Potosí", culiacan: "Culiacán", mazatlan: "Mazatlán",
+  "ciudad juarez": "Ciudad Juárez", "ciudad obregon": "Ciudad Obregón", tepatitlan: "Tepatitlán",
+};
+const MINUSCULAS = new Set(["de", "del", "la", "las", "los", "y"]);
+
+export function ciudadNormal(c: string): string {
+  const k = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!k) return "";
+  if (k.startsWith("hidalgo del parral")) return "Hidalgo del Parral";
+  if (ALIAS_CIUDAD[k]) return ALIAS_CIUDAD[k];
+  if (CON_ACENTO[k]) return CON_ACENTO[k];
+  return k
+    .split(" ")
+    .map((p, i) => (i > 0 && MINUSCULAS.has(p) ? p : p[0].toUpperCase() + p.slice(1)))
+    .join(" ");
 }

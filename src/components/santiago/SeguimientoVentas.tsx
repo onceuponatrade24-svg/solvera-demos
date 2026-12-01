@@ -89,6 +89,7 @@ export function SeguimientoVentas({
   const [anio, setAnio] = useState<number>(2026);
   const [soloVarias, setSoloVarias] = useState(false);
   const [filtroOrigen, setFiltroOrigen] = useState<Origen | "">("");
+  const [filtroCiudad, setFiltroCiudad] = useState("");
   const [busca, setBusca] = useState("");
   const [llamadas, setLlamadas] = useState<Record<string, Llamada>>({});
   const [avisoGuardado, setAvisoGuardado] = useState(true);
@@ -173,13 +174,25 @@ export function SeguimientoVentas({
   const filas = useMemo(() => {
     const q = sinAcentos(busca.trim());
     const lista = (porAnio.get(anio) ?? []).filter(
-      (r) => (!soloVarias || r.compras > 1) && (!filtroOrigen || r.origenes.includes(filtroOrigen)),
+      (r) => (!soloVarias || r.compras > 1) && (!filtroOrigen || r.origenes.includes(filtroOrigen)) &&
+        (!filtroCiudad || (r.ciudad || "Sin ciudad") === filtroCiudad),
     );
     if (!q) return lista;
     return lista.filter((r) =>
       sinAcentos(`${r.cliente} ${r.ciudad} ${r.celular} ${r.medio} ${r.numVenta} ${r.origenes.join(" ")} ${r.compras > 1 ? "mas de una compra" : ""}`).includes(q),
     );
-  }, [porAnio, anio, busca, soloVarias, filtroOrigen]);
+  }, [porAnio, anio, busca, soloVarias, filtroOrigen, filtroCiudad]);
+
+  // Ciudades del año (respetando el filtro de origen), de la que tiene más clientes a la que tiene menos.
+  const ciudades = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of porAnio.get(anio) ?? []) {
+      if (filtroOrigen && !r.origenes.includes(filtroOrigen)) continue;
+      const c = r.ciudad || "Sin ciudad";
+      m.set(c, (m.get(c) ?? 0) + 1);
+    }
+    return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
+  }, [porAnio, anio, filtroOrigen]);
 
   // Numeración corrida del 1 en adelante dentro de cada año.
   const numero = useMemo(() => {
@@ -266,6 +279,32 @@ export function SeguimientoVentas({
             </button>
           );
         })}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <label htmlFor="filtro-ciudad" className="text-[13px] font-semibold text-muted">
+          Ciudad:
+        </label>
+        <select
+          id="filtro-ciudad"
+          value={filtroCiudad}
+          onChange={(e) => setFiltroCiudad(e.target.value)}
+          className={`rounded-full border px-3 py-1.5 text-[13px] font-bold outline-none focus:border-solar ${
+            filtroCiudad ? "border-ink bg-ink text-white" : "border-line2 bg-white text-ink"
+          }`}
+        >
+          <option value="">Todas las ciudades</option>
+          {filtroCiudad && !ciudades.some(([c]) => c === filtroCiudad) && <option value={filtroCiudad}>{filtroCiudad} (0)</option>}
+          {ciudades.map(([c, n]) => (
+            <option key={c} value={c}>
+              {c} ({n})
+            </option>
+          ))}
+        </select>
+        {filtroCiudad && (
+          <button type="button" onClick={() => setFiltroCiudad("")} className="text-[13px] font-semibold text-muted underline">
+            Quitar
+          </button>
+        )}
       </div>
       <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-[14px] font-semibold">
         <input type="checkbox" checked={soloVarias} onChange={(e) => setSoloVarias(e.target.checked)} className="h-4 w-4 accent-solar" />
