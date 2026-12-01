@@ -234,7 +234,7 @@ export const SOLUCIONES: Solucion[] = [
       ligas: GORILLA_CROWN,
     },
     whatsapp: "Hola, vi el demo del sistema operativo de empresa de Solvera Labs y quiero una consultoría",
-    video: null,
+    video: { mp4: "/videos/sistema.mp4", tarjeta: "/videos/sistema.mp4", portada: "/videos/sistema-portada.jpg" },
     demoReal: null,
   },
 ];
