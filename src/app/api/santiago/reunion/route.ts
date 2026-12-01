@@ -42,6 +42,7 @@ export async function POST(req: Request) {
     b.precio ? `Precio: ${txt(b.precio, 80)}` : "",
     b.comentario ? `Comentarios: ${txt(b.comentario, 500)}` : "",
     "",
+    "Idioma de la reunión: Español (la transcripción sale en el idioma de la reunión).",
     "Agendada desde Clientes Comercializadora TRD. La transcripción se activa sola.",
   ].filter((x, i, a) => x || (i > 0 && a[i - 1]));
 
