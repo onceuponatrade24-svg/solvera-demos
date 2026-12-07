@@ -142,7 +142,8 @@ export function SeguimientoVentas({
       !!a && !!b && (a.estatus ?? "") === (b.estatus ?? "") && (a.fecha ?? "") === (b.fecha ?? "") && (a.comentario ?? "") === (b.comentario ?? "");
     const faltan = ids.filter((id) => !igual(local[id], nube[id]));
     if (faltan.length) return { ok: false, n: 0, texto: `${faltan.length} cambio(s) no quedaron. Pica Guardar otra vez.` };
-    marcarSinSubir((s) => ids.forEach((id) => s.delete(id)));
+    // También se limpian marcas viejas que ya no existen en este dispositivo.
+    marcarSinSubir((s) => [...s].forEach((id) => (ids.includes(id) || !(id in local)) && s.delete(id)));
     setUltimoGuardado(new Date());
     setErrorRed("");
     return { ok: true, n: Object.keys(nube).length, texto: "" };
