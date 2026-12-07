@@ -14,6 +14,9 @@ import {
   guardarSinSubir,
   leerLlamadas,
   leerSinSubir,
+  aplicarReinicio,
+  contactado,
+  reinicioLocal,
   type Estatus,
   type Llamada,
   type Origen,
@@ -62,7 +65,7 @@ async function pedir(codigo: string, metodo: "GET" | "POST", cuerpo?: unknown) {
   const r = await fetch("/api/santiago/llamadas", {
     method: metodo,
     headers: { "x-codigo": codigo, ...(cuerpo ? { "Content-Type": "application/json" } : {}) },
-    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    body: cuerpo ? JSON.stringify({ ...(cuerpo as object), reinicio: reinicioLocal() }) : undefined,
     cache: "no-store",
   });
   const d = await r.json().catch(() => null);
@@ -92,6 +95,7 @@ export function SeguimientoVentas({
   const [soloVarias, setSoloVarias] = useState(false);
   const [filtroOrigen, setFiltroOrigen] = useState<Origen | "">("");
   const [filtroCiudad, setFiltroCiudad] = useState("");
+  const [filtroContacto, setFiltroContacto] = useState<"" | "si" | "no">("");
   const [busca, setBusca] = useState("");
   const [llamadas, setLlamadas] = useState<Record<string, Llamada>>({});
   const [avisoGuardado, setAvisoGuardado] = useState(true);
@@ -123,12 +127,18 @@ export function SeguimientoVentas({
 
   // Sube a la nube lo que falte (lo marcado aquí y lo que no exista allá) y luego comprueba que sí quedó.
   const subirTodo = useCallback(async (): Promise<{ ok: boolean; n: number; texto: string }> => {
-    const local = leerLlamadas();
     const r = await pedir(codigo, "GET").catch(() => null);
     if (!r) return { ok: false, n: 0, texto: "Sin internet. Conéctate y vuelve a picar Guardar." };
     if (r.status === 503) return { ok: false, n: 0, texto: "La nube no está conectada. Avísale a Dirección." };
     if (!r.ok) return { ok: false, n: 0, texto: "No pude hablar con la nube. Vuelve a picar Guardar." };
+    if (aplicarReinicio(r.datos.reinicio)) {
+      sinSubirRef.current = new Set();
+      setSinSubir(new Set());
+      setLlamadas((r.datos.llamadas ?? {}) as Record<string, Llamada>);
+      return { ok: true, n: Object.keys(r.datos.llamadas ?? {}).length, texto: "" };
+    }
     const remoto = (r.datos.llamadas ?? {}) as Record<string, Llamada>;
+    const local = leerLlamadas();
     const ids = Object.keys(local).filter((id) => !(id in remoto) || sinSubirRef.current.has(id));
     if (ids.length) {
       const w = await pedir(codigo, "POST", { cambios: Object.fromEntries(ids.map((id) => [id, local[id]])) }).catch(() => null);
@@ -177,11 +187,10 @@ export function SeguimientoVentas({
   // Traer lo compartido; si hay cosas anotadas solo en este dispositivo, subirlas.
   const sincronizar = useCallback(
     async (inicial: boolean) => {
-      const local = leerLlamadas();
       const r = await pedir(codigo, "GET").catch(() => null);
       if (!r || !r.ok) {
         if (inicial) {
-          setLlamadas(local);
+          setLlamadas(leerLlamadas());
           setModo(r?.status === 503 ? "local" : "compartido");
           if (r && r.status !== 503) setErrorRed("No pude leer lo compartido. Reintentando…");
           if (!r) setErrorRed("Sin conexión. Reintentando…");
@@ -190,6 +199,16 @@ export function SeguimientoVentas({
       }
       setErrorRed("");
       const remoto = (r.datos.llamadas ?? {}) as Record<string, Llamada>;
+      if (aplicarReinicio(r.datos.reinicio)) {
+        sinSubirRef.current = new Set();
+        setSinSubir(new Set());
+        setLlamadas(remoto);
+        guardarLlamadas(remoto);
+        setModo("compartido");
+        return;
+      }
+      // Se lee después de preguntar a la nube, por si otro llamado ya borró lo de este dispositivo.
+      const local = leerLlamadas();
       if (inicial) {
         const guardados = leerSinSubir();
         sinSubirRef.current = guardados;
@@ -268,13 +287,14 @@ export function SeguimientoVentas({
     const q = sinAcentos(busca.trim());
     const lista = (porAnio.get(anio) ?? []).filter(
       (r) => (!soloVarias || r.compras > 1) && (!filtroOrigen || r.origenes.includes(filtroOrigen)) &&
-        (!filtroCiudad || (r.ciudad || "Sin ciudad") === filtroCiudad),
+        (!filtroCiudad || (r.ciudad || "Sin ciudad") === filtroCiudad) &&
+        (!filtroContacto || contactado(llamadas[r.id]) === (filtroContacto === "si")),
     );
     if (!q) return lista;
     return lista.filter((r) =>
       sinAcentos(`${r.cliente} ${r.ciudad} ${r.celular} ${r.medio} ${r.numVenta} ${r.origenes.join(" ")} ${r.compras > 1 ? "mas de una compra" : ""}`).includes(q),
     );
-  }, [porAnio, anio, busca, soloVarias, filtroOrigen, filtroCiudad]);
+  }, [porAnio, anio, busca, soloVarias, filtroOrigen, filtroCiudad, filtroContacto, llamadas]);
 
   // Ciudades del año (respetando el filtro de origen), de la que tiene más clientes a la que tiene menos.
   const ciudades = useMemo(() => {
@@ -300,6 +320,8 @@ export function SeguimientoVentas({
     return { total: lista.length, seg };
   };
   const c = conteo(anio);
+  const nContactados = (porAnio.get(anio) ?? []).filter((r) => contactado(llamadas[r.id])).length;
+  const nSinContactar = c.total - nContactados;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-5">
@@ -315,6 +337,34 @@ export function SeguimientoVentas({
           Salir
         </button>
       </header>
+
+      <section className="mt-4 grid grid-cols-2 gap-3" aria-label="Resumen de contacto">
+        {(
+          [
+            ["si", "Contactados", nContactados, "border-ok text-ok", "bg-ok"],
+            ["no", "Sin contactar", nSinContactar, "border-bad text-bad", "bg-bad"],
+          ] as const
+        ).map(([clave, titulo, n, color, fondo]) => {
+          const activo = filtroContacto === clave;
+          return (
+            <button
+              key={clave}
+              type="button"
+              onClick={() => setFiltroContacto(activo ? "" : clave)}
+              aria-pressed={activo}
+              className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors ${
+                activo ? `${fondo} border-transparent text-white` : `bg-white ${color}`
+              }`}
+            >
+              <span className="block text-[13px] font-bold uppercase tracking-[0.06em]">{titulo}</span>
+              <span className="block text-[32px] font-extrabold leading-tight">{n}</span>
+              <span className={`block text-[12.5px] font-semibold ${activo ? "text-white" : "text-muted"}`}>
+                {activo ? "Mostrando solo estos · pica para ver todos" : `de ${c.total} en ${anio} · pica para verlos`}
+              </span>
+            </button>
+          );
+        })}
+      </section>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <div className="inline-flex rounded-full border border-line2 bg-white p-1" role="tablist" aria-label="Año">

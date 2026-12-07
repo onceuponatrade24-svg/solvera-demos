@@ -36,6 +36,19 @@ export async function revisarCodigo(req: Request, codigo: string): Promise<Revis
 /* ---------- base compartida (Upstash Redis por REST) ---------- */
 
 const CLAVE_HASH = "santiago:llamadas";
+/**
+ * Para empezar de cero: se cambia esta fecha y se publica. La primera vez que alguien abre
+ * el tablero, se borran todas las anotaciones de la nube, y cada dispositivo borra las suyas.
+ */
+export const REINICIO = "2026-12-07";
+const CLAVE_REINICIO = "santiago:reinicio";
+
+async function revisarReinicio() {
+  const actual = await comando(["GET", CLAVE_REINICIO]);
+  if (actual === REINICIO) return;
+  await comando(["DEL", CLAVE_HASH]);
+  await comando(["SET", CLAVE_REINICIO, REINICIO]);
+}
 
 function redis() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -62,6 +75,7 @@ async function comando(args: string[]) {
 }
 
 export async function leerTodas(): Promise<Record<string, unknown>> {
+  await revisarReinicio();
   const plano: string[] = (await comando(["HGETALL", CLAVE_HASH])) ?? [];
   const salida: Record<string, unknown> = {};
   for (let i = 0; i + 1 < plano.length; i += 2) {
@@ -73,6 +87,7 @@ export async function leerTodas(): Promise<Record<string, unknown>> {
 }
 
 export async function guardarVarias(cambios: Record<string, unknown>) {
+  await revisarReinicio();
   const args = ["HSET", CLAVE_HASH];
   for (const [id, valor] of Object.entries(cambios)) args.push(id, JSON.stringify(valor));
   if (args.length > 2) await comando(args);

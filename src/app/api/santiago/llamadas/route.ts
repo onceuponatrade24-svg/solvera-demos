@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { guardarVarias, hayBase, leerTodas, revisarCodigo } from "@/lib/santiago/servidor";
+import { guardarVarias, hayBase, leerTodas, REINICIO, revisarCodigo } from "@/lib/santiago/servidor";
 
 /*
  * Anotaciones compartidas de Seguimiento de Ventas.
@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   if (!rev.ok) return NextResponse.json({ ok: false, error: rev.error }, { status: rev.status });
   if (!hayBase()) return sinBase();
   try {
-    return NextResponse.json({ ok: true, llamadas: await leerTodas() }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, llamadas: await leerTodas(), reinicio: REINICIO }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ ok: false, error: "No pude leer la base compartida." }, { status: 502 });
   }
@@ -32,9 +32,14 @@ export async function POST(req: Request) {
   if (!hayBase()) return sinBase();
 
   let cambios: Record<string, Record<string, unknown>> = {};
+  let reinicio = "";
   try {
-    cambios = (await req.json())?.cambios ?? {};
+    const cuerpo = await req.json();
+    cambios = cuerpo?.cambios ?? {};
+    reinicio = String(cuerpo?.reinicio ?? "");
   } catch {}
+  // Un dispositivo con datos de antes del último reinicio no los vuelve a subir.
+  if (reinicio !== REINICIO) return NextResponse.json({ ok: false, error: "Recarga la página.", reinicio: REINICIO }, { status: 409 });
   const entradas = Object.entries(cambios).slice(0, 1000);
   const limpio: Record<string, unknown> = {};
   for (const [id, l] of entradas) {
