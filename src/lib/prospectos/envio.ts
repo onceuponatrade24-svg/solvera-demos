@@ -1,0 +1,188 @@
+/*
+ * Envío de la secuencia desde la cuenta de Dirección (Gmail) y revisión de respuestas.
+ * Usa la misma conexión de Google del botón "Agendar Meet" (GOOGLE_AGENDA_TOKEN), con permiso de Gmail.
+ *
+ * Reglas:
+ *  - Nada sale si en el tablero no se activaron los envíos (Dirección aprueba los textos).
+ *  - Un correo por llamada; quien llama espera 2 a 4 minutos entre uno y otro.
+ *  - Tope diario de correos nuevos (lo elige Dirección, máximo 20) y tope total con seguimientos (40).
+ *  - Si alguien responde, rebota o pide baja, la secuencia se detiene.
+ */
+import { google, ORGANIZADOR } from "@/lib/santiago/google";
+import { armarCorreo, DIAS_PASO, giroDe, type Firma } from "./correo";
+import { comando, guardar, leerTodos } from "./servidor";
+import { VARIANTES, type Prospecto } from "./tipos";
+
+const GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me";
+const CONFIG = "prospectos:config";
+export const TOPE_TOTAL = 40;
+export const MAX_NUEVOS = 20;
+
+export type Config = { activo: boolean; firmaNombre: string; firmaPuesto: string; limiteNuevos: number };
+
+export const hoyMx = () => new Date(Date.now() - 6 * 3600_000).toISOString().slice(0, 10);
+const diasEntre = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+
+export async function leerConfig(): Promise<Config> {
+  const plano = ((await comando(["HGETALL", CONFIG])) ?? []) as string[];
+  const m: Record<string, string> = {};
+  for (let i = 0; i + 1 < plano.length; i += 2) m[plano[i]] = plano[i + 1];
+  return {
+    activo: m.activo === "si",
+    firmaNombre: m.firmaNombre || "Charlie",
+    firmaPuesto: m.firmaPuesto || "Dirección",
+    limiteNuevos: Math.min(MAX_NUEVOS, Math.max(1, Number(m.limiteNuevos) || 10)),
+  };
+}
+
+export async function guardarConfig(c: Partial<Config>) {
+  const args: string[] = ["HSET", CONFIG];
+  if (c.activo !== undefined) args.push("activo", c.activo ? "si" : "no");
+  if (c.firmaNombre !== undefined) args.push("firmaNombre", String(c.firmaNombre).slice(0, 60));
+  if (c.firmaPuesto !== undefined) args.push("firmaPuesto", String(c.firmaPuesto).slice(0, 60));
+  if (c.limiteNuevos !== undefined) args.push("limiteNuevos", String(Math.min(MAX_NUEVOS, Math.max(1, Number(c.limiteNuevos) || 10))));
+  if (args.length > 2) await comando(args);
+}
+
+export async function contadores() {
+  const h = hoyMx();
+  const [total, nuevos] = (await comando(["MGET", `prospectos:enviados:${h}`, `prospectos:nuevos:${h}`])) as (string | null)[];
+  return { total: Number(total) || 0, nuevos: Number(nuevos) || 0 };
+}
+
+async function contar(nuevo: boolean) {
+  const h = hoyMx();
+  for (const k of [`prospectos:enviados:${h}`, ...(nuevo ? [`prospectos:nuevos:${h}`] : [])]) {
+    await comando(["INCR", k]);
+    await comando(["EXPIRE", k, 4 * 86400]);
+  }
+}
+
+/** ¿La cuenta de Dirección ya dio permiso de Gmail? */
+export async function gmailListo(): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const d = await google(`${GMAIL}/profile`);
+    return String(d.emailAddress ?? "").toLowerCase() === ORGANIZADOR ? { ok: true } : { ok: false, error: `Conectada otra cuenta (${d.emailAddress}).` };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Sin permiso de Gmail." };
+  }
+}
+
+const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
+const encabezado = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`);
+
+async function mandar(o: { para: string; asunto: string; cuerpo: string; nombre: string; hilo?: string; responderA?: string }) {
+  const lineas = [
+    `From: ${encabezado(o.nombre)} <${ORGANIZADOR}>`,
+    `To: ${o.para}`,
+    `Subject: ${encabezado(o.asunto)}`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    `List-Unsubscribe: <mailto:${ORGANIZADOR}?subject=baja>`,
+  ];
+  if (o.responderA) lineas.push(`In-Reply-To: ${o.responderA}`, `References: ${o.responderA}`);
+  const crudo = `${lineas.join("\r\n")}\r\n\r\n${b64(o.cuerpo).replace(/.{76}/g, "$&\r\n")}`;
+  const enviado = await google(`${GMAIL}/messages/send`, {
+    method: "POST",
+    body: JSON.stringify({ raw: Buffer.from(crudo).toString("base64url"), ...(o.hilo ? { threadId: o.hilo } : {}) }),
+  });
+  let mensajeId = "";
+  try {
+    const m = await google(`${GMAIL}/messages/${enviado.id}?format=metadata&metadataHeaders=Message-ID`);
+    mensajeId = (m.payload?.headers ?? []).find((h: { name: string }) => /^message-id$/i.test(h.name))?.value ?? "";
+  } catch {}
+  return { hilo: String(enviado.threadId ?? ""), mensajeId };
+}
+
+const firmaDe = (c: Config): Firma => ({ nombre: c.firmaNombre, puesto: c.firmaPuesto });
+
+/** Manda a Dirección los 4 correos de ejemplo de un prospecto, para revisarlos antes de activar. */
+export async function prueba(p: Prospecto, variante: string) {
+  const c = await leerConfig();
+  for (let paso = 1; paso <= 4; paso++) {
+    const t = armarCorreo(p, paso, variante, firmaDe(c));
+    await mandar({
+      para: ORGANIZADOR,
+      asunto: `[PRUEBA correo ${paso} de 4 · versión ${variante}] ${paso === 1 ? t.asunto : `Re: (seguimiento de ${p.empresa})`}`,
+      cuerpo: `(Ejemplo: así le llegaría a ${p.empresa}${p.correo ? ` en ${p.correo}` : ""}.)\n\n${t.cuerpo}`,
+      nombre: c.firmaNombre,
+    });
+  }
+}
+
+/** Revisa los hilos con correo enviado: si alguien respondió, rebotó o pidió baja, lo marca y detiene la secuencia. */
+export async function revisarRespuestas(limite = 120) {
+  const todos = Object.values(await leerTodos());
+  const abiertos = todos.filter((p) => p.hilo && p.estatus === "en-secuencia").slice(0, limite);
+  const cambiados: Prospecto[] = [];
+  for (const p of abiertos) {
+    try {
+      const h = await google(`${GMAIL}/threads/${p.hilo}?format=metadata&metadataHeaders=From`);
+      const ajenos = (h.messages ?? []).filter((m: { payload?: { headers?: { name: string; value: string }[] } }) => {
+        const de = (m.payload?.headers ?? []).find((x) => /^from$/i.test(x.name))?.value ?? "";
+        return !de.toLowerCase().includes(ORGANIZADOR);
+      });
+      if (!ajenos.length) continue;
+      const de = ajenos.map((m: { payload?: { headers?: { name: string; value: string }[] } }) => (m.payload?.headers ?? []).find((x) => /^from$/i.test(x.name))?.value ?? "").join(" ");
+      const texto = ajenos.map((m: { snippet?: string }) => m.snippet ?? "").join(" ");
+      const n: Prospecto = { ...p, respondio: hoyMx(), cambio: new Date().toISOString() };
+      if (/mailer-daemon|postmaster|mail delivery/i.test(de)) n.estatus = "rebote";
+      else if (/^\s*(baja|no me interesa|no gracias|remove|unsubscribe)/i.test(texto)) n.estatus = /baja|remove|unsubscribe/i.test(texto) ? "baja" : "no-interesa";
+      else n.estatus = "respondio";
+      cambiados.push(n);
+    } catch {}
+  }
+  await guardar(cambiados);
+  return cambiados.map((p) => ({ empresa: p.empresa, estatus: p.estatus }));
+}
+
+/** Manda UN correo: primero un seguimiento que ya toque; si no hay, uno nuevo (rotando ciudad y versión). */
+export async function siguiente(): Promise<{ enviado: boolean; motivo?: string; empresa?: string; paso?: number; variante?: string; ciudad?: string }> {
+  const c = await leerConfig();
+  if (!c.activo) return { enviado: false, motivo: "Los envíos no están activados en el tablero." };
+  const cont = await contadores();
+  if (cont.total >= TOPE_TOTAL) return { enviado: false, motivo: "Ya se llegó al tope de hoy." };
+  const hoy = hoyMx();
+  const todos = Object.values(await leerTodos());
+
+  // 1) Seguimientos pendientes.
+  const toca = todos
+    .filter((p) => p.estatus === "en-secuencia" && p.hilo && p.paso >= 1 && p.paso < 4 && p.ultimoEnvio !== hoy)
+    .filter((p) => diasEntre(p.enviado, hoy) >= DIAS_PASO[p.paso + 1])
+    .sort((a, b) => a.enviado.localeCompare(b.enviado))[0];
+  if (toca) {
+    const paso = toca.paso + 1;
+    const t = armarCorreo(toca, paso, toca.variante, firmaDe(c));
+    const asunto = armarCorreo(toca, 1, toca.variante, firmaDe(c)).asunto;
+    await mandar({ para: toca.correo, asunto: `Re: ${asunto}`, cuerpo: t.cuerpo, nombre: c.firmaNombre, hilo: toca.hilo, responderA: toca.mensajeId });
+    await guardar([{ ...toca, paso, ultimoEnvio: hoy, cambio: new Date().toISOString() }]);
+    await contar(false);
+    return { enviado: true, empresa: toca.empresa, paso, variante: toca.variante, ciudad: toca.ciudad };
+  }
+
+  // 2) Uno nuevo.
+  if (cont.nuevos >= c.limiteNuevos) return { enviado: false, motivo: `Ya salieron los ${c.limiteNuevos} correos nuevos de hoy.` };
+  const candidatos = todos.filter((p) => p.estatus === "nuevo" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.correo));
+  if (!candidatos.length) return { enviado: false, motivo: "No hay prospectos nuevos con correo." };
+  // Rotar ciudades: la que menos correos lleva hoy primero.
+  const hoyPorCiudad = new Map<string, number>();
+  for (const p of todos) if (p.enviado === hoy) hoyPorCiudad.set(p.ciudad, (hoyPorCiudad.get(p.ciudad) ?? 0) + 1);
+  const ciudadBase = (s: string) => s.split("(")[0].trim();
+  candidatos.sort(
+    (a, b) => (hoyPorCiudad.get(ciudadBase(a.ciudad)) ?? 0) - (hoyPorCiudad.get(ciudadBase(b.ciudad)) ?? 0) || a.fecha.localeCompare(b.fecha),
+  );
+  const p = candidatos[0];
+  // Versión: la que menos veces se ha usado en ese tipo de giro, para comparar parejo.
+  const clave = giroDe(p).clave;
+  const usos = new Map(VARIANTES.map((v) => [v.id, 0]));
+  for (const x of todos) if (x.variante && giroDe(x).clave === clave) usos.set(x.variante, (usos.get(x.variante) ?? 0) + 1);
+  const variante = [...usos].sort((a, b) => a[1] - b[1])[0][0];
+  const t = armarCorreo(p, 1, variante, firmaDe(c));
+  const r = await mandar({ para: p.correo, asunto: t.asunto, cuerpo: t.cuerpo, nombre: c.firmaNombre });
+  await guardar([
+    { ...p, estatus: "en-secuencia", variante, paso: 1, enviado: hoy, ultimoEnvio: hoy, hilo: r.hilo, mensajeId: r.mensajeId, cambio: new Date().toISOString() },
+  ]);
+  await contar(true);
+  return { enviado: true, empresa: p.empresa, paso: 1, variante, ciudad: p.ciudad };
+}

@@ -20,6 +20,9 @@ export const ALCANCES = [
   "email",
   "https://www.googleapis.com/auth/calendar.events",
   "https://www.googleapis.com/auth/meetings.space.settings",
+  // Prospectos Solvera: enviar la secuencia de correos desde Dirección y ver si respondieron.
+  "https://www.googleapis.com/auth/gmail.send",
+  "https://www.googleapis.com/auth/gmail.readonly",
 ];
 
 export function cliente() {
@@ -58,7 +61,7 @@ async function tokenDeAcceso(): Promise<string> {
   return cacheAcceso.token;
 }
 
-async function google(url: string, init: RequestInit = {}) {
+export async function google(url: string, init: RequestInit = {}) {
   const token = await tokenDeAcceso();
   const r = await fetch(url, {
     ...init,
