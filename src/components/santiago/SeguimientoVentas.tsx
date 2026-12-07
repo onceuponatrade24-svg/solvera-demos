@@ -11,7 +11,9 @@ import {
   PRODUCTO_WEB,
   PRODUCTOS,
   guardarLlamadas,
+  guardarSinSubir,
   leerLlamadas,
+  leerSinSubir,
   type Estatus,
   type Llamada,
   type Origen,
@@ -104,6 +106,72 @@ export function SeguimientoVentas({
   }, [codigo]);
   const [errorRed, setErrorRed] = useState("");
   const pendientes = useRef(new Set<string>());
+  // Cambios hechos en este dispositivo que todavía no confirma la nube (sobreviven a cerrar la página).
+  const [sinSubir, setSinSubir] = useState<Set<string>>(() => new Set());
+  const sinSubirRef = useRef(new Set<string>());
+  const [subiendo, setSubiendo] = useState(false);
+  const [ultimoGuardado, setUltimoGuardado] = useState<Date | null>(null);
+  const [avisoBoton, setAvisoBoton] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+
+  const marcarSinSubir = useCallback((cambio: (s: Set<string>) => void) => {
+    const s = new Set(sinSubirRef.current);
+    cambio(s);
+    sinSubirRef.current = s;
+    setSinSubir(s);
+    guardarSinSubir(s);
+  }, []);
+
+  // Sube a la nube lo que falte (lo marcado aquí y lo que no exista allá) y luego comprueba que sí quedó.
+  const subirTodo = useCallback(async (): Promise<{ ok: boolean; n: number; texto: string }> => {
+    const local = leerLlamadas();
+    const r = await pedir(codigo, "GET").catch(() => null);
+    if (!r) return { ok: false, n: 0, texto: "Sin internet. Conéctate y vuelve a picar Guardar." };
+    if (r.status === 503) return { ok: false, n: 0, texto: "La nube no está conectada. Avísale a Dirección." };
+    if (!r.ok) return { ok: false, n: 0, texto: "No pude hablar con la nube. Vuelve a picar Guardar." };
+    const remoto = (r.datos.llamadas ?? {}) as Record<string, Llamada>;
+    const ids = Object.keys(local).filter((id) => !(id in remoto) || sinSubirRef.current.has(id));
+    if (ids.length) {
+      const w = await pedir(codigo, "POST", { cambios: Object.fromEntries(ids.map((id) => [id, local[id]])) }).catch(() => null);
+      if (!w?.ok) return { ok: false, n: 0, texto: "No se guardó. Revisa tu internet y vuelve a picar Guardar." };
+    }
+    // Comprobación: lo leemos otra vez de la nube.
+    const v = await pedir(codigo, "GET").catch(() => null);
+    if (!v?.ok) return { ok: false, n: 0, texto: "Se mandó, pero no pude confirmarlo. Pica Guardar otra vez." };
+    const nube = (v.datos.llamadas ?? {}) as Record<string, Llamada>;
+    const igual = (a?: Llamada, b?: Llamada) =>
+      !!a && !!b && (a.estatus ?? "") === (b.estatus ?? "") && (a.fecha ?? "") === (b.fecha ?? "") && (a.comentario ?? "") === (b.comentario ?? "");
+    const faltan = ids.filter((id) => !igual(local[id], nube[id]));
+    if (faltan.length) return { ok: false, n: 0, texto: `${faltan.length} cambio(s) no quedaron. Pica Guardar otra vez.` };
+    marcarSinSubir((s) => ids.forEach((id) => s.delete(id)));
+    setUltimoGuardado(new Date());
+    setErrorRed("");
+    return { ok: true, n: Object.keys(nube).length, texto: "" };
+  }, [codigo, marcarSinSubir]);
+
+  const guardarAhora = async () => {
+    if (subiendo) return;
+    setSubiendo(true);
+    setAvisoBoton(null);
+    const res = await subirTodo();
+    setSubiendo(false);
+    setAvisoBoton(
+      res.ok
+        ? { tipo: "ok", texto: `✓ Guardado en la nube. ${res.n} cliente(s) con anotación; ya se ven desde cualquier equipo.` }
+        : { tipo: "error", texto: res.texto },
+    );
+  };
+
+  // Si quedan cambios sin subir, el navegador avisa antes de cerrar la página.
+  useEffect(() => {
+    const avisar = (e: BeforeUnloadEvent) => {
+      if (sinSubirRef.current.size) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", avisar);
+    return () => window.removeEventListener("beforeunload", avisar);
+  }, []);
 
   // Traer lo compartido; si hay cosas anotadas solo en este dispositivo, subirlas.
   const sincronizar = useCallback(
@@ -122,9 +190,23 @@ export function SeguimientoVentas({
       setErrorRed("");
       const remoto = (r.datos.llamadas ?? {}) as Record<string, Llamada>;
       if (inicial) {
-        const soloLocal = Object.fromEntries(Object.entries(local).filter(([id]) => !(id in remoto)));
-        if (Object.keys(soloLocal).length) await pedir(codigo, "POST", { cambios: soloLocal }).catch(() => null);
-        const juntas = { ...soloLocal, ...remoto };
+        const guardados = leerSinSubir();
+        sinSubirRef.current = guardados;
+        setSinSubir(guardados);
+        const soloLocal = Object.fromEntries(
+          Object.entries(local).filter(([id]) => !(id in remoto) || guardados.has(id)),
+        );
+        let subio = false;
+        if (Object.keys(soloLocal).length) {
+          const w = await pedir(codigo, "POST", { cambios: soloLocal }).catch(() => null);
+          subio = !!w?.ok;
+          if (!subio) {
+            marcarSinSubir((s) => Object.keys(soloLocal).forEach((id) => s.add(id)));
+            setErrorRed("Hay cambios sin subir. Pica Guardar.");
+          }
+        }
+        if (subio) marcarSinSubir((s) => Object.keys(soloLocal).forEach((id) => s.delete(id)));
+        const juntas = { ...remoto, ...soloLocal };
         setLlamadas(juntas);
         guardarLlamadas(juntas);
         setModo("compartido");
@@ -132,12 +214,13 @@ export function SeguimientoVentas({
       }
       setLlamadas((prev) => {
         const juntas = { ...prev };
-        for (const [id, v] of Object.entries(remoto)) if (!pendientes.current.has(id)) juntas[id] = v;
+        for (const [id, v] of Object.entries(remoto))
+          if (!pendientes.current.has(id) && !sinSubirRef.current.has(id)) juntas[id] = v;
         guardarLlamadas(juntas);
         return juntas;
       });
     },
-    [codigo],
+    [codigo, marcarSinSubir],
   );
 
   useEffect(() => {
@@ -156,11 +239,20 @@ export function SeguimientoVentas({
     const nuevas = { ...llamadas, [id]: nueva };
     setLlamadas(nuevas);
     setAvisoGuardado(guardarLlamadas(nuevas));
+    setAvisoBoton(null);
+    marcarSinSubir((s) => s.add(id));
     if (modo === "local") return;
     pendientes.current.add(id);
     pedir(codigo, "POST", { cambios: { [id]: nueva } })
-      .then((r) => setErrorRed(r.ok ? "" : "No se guardó en lo compartido. Revisa tu internet."))
-      .catch(() => setErrorRed("Sin conexión: el cambio quedó solo en este dispositivo."))
+      .then((r) => {
+        if (r.ok) {
+          setErrorRed("");
+          setUltimoGuardado(new Date());
+          // Solo se quita si nadie lo volvió a cambiar mientras viajaba.
+          if (leerLlamadas()[id] && JSON.stringify(leerLlamadas()[id]) === JSON.stringify(nueva)) marcarSinSubir((s) => s.delete(id));
+        } else setErrorRed("No se guardó en la nube. Pica Guardar.");
+      })
+      .catch(() => setErrorRed("Sin conexión. Pica Guardar cuando tengas internet."))
       .finally(() => pendientes.current.delete(id));
   };
 
@@ -242,14 +334,16 @@ export function SeguimientoVentas({
         <p className="text-[13px] text-muted">
           <span className="font-bold text-ok">{c.seg}</span> con seguimiento de {c.total}
         </p>
-        <p className={`text-[12.5px] font-semibold ${modo === "compartido" && !errorRed ? "text-ok" : "text-warn"}`}>
-          {modo === "cargando"
-            ? "Cargando anotaciones…"
-            : modo === "compartido"
-              ? errorRed || "● Guardado compartido: todos ven lo mismo"
-              : "Guardado solo en este dispositivo"}
-        </p>
       </div>
+
+      <BarraGuardar
+        sinSubir={sinSubir.size}
+        subiendo={subiendo}
+        ultimo={ultimoGuardado}
+        aviso={avisoBoton}
+        error={modo === "local" ? "La nube no está conectada: lo que marques se queda solo aquí." : errorRed}
+        guardar={guardarAhora}
+      />
 
       <input
         type="search"
@@ -628,6 +722,55 @@ function Precio({ l, elegirNivel, cliente }: { l: Llamada; elegirNivel: (n: stri
       ) : (
         l.producto !== PRODUCTO_WEB && <span className="text-muted">—</span>
       )}
+    </div>
+  );
+}
+
+function BarraGuardar({
+  sinSubir,
+  subiendo,
+  ultimo,
+  aviso,
+  error,
+  guardar,
+}: {
+  sinSubir: number;
+  subiendo: boolean;
+  ultimo: Date | null;
+  aviso: { tipo: "ok" | "error"; texto: string } | null;
+  error: string;
+  guardar: () => void;
+}) {
+  const hora = (d: Date) => d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+  const pendiente = sinSubir > 0;
+  const estado = subiendo
+    ? { color: "text-muted", texto: "Guardando en la nube…" }
+    : aviso
+      ? { color: aviso.tipo === "ok" ? "text-ok" : "text-bad", texto: aviso.texto }
+      : error
+        ? { color: "text-bad", texto: error }
+        : pendiente
+          ? { color: "text-warn", texto: `Tienes ${sinSubir} cambio(s) sin guardar en la nube.` }
+          : { color: "text-ok", texto: ultimo ? `✓ Todo guardado en la nube (${hora(ultimo)}).` : "✓ Todo guardado en la nube." };
+  return (
+    <div
+      className={`sticky top-2 z-20 mt-3 flex flex-wrap items-center gap-3 rounded-2xl border-2 bg-white px-4 py-3 shadow-sm ${
+        pendiente || error || aviso?.tipo === "error" ? "border-warn" : "border-ok"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={guardar}
+        disabled={subiendo}
+        className={`min-h-[48px] rounded-full px-6 text-[16px] font-extrabold text-white transition-colors disabled:opacity-60 ${
+          pendiente || error ? "bg-solar" : "bg-ok"
+        }`}
+      >
+        {subiendo ? "Guardando…" : pendiente ? `💾 Guardar (${sinSubir})` : "💾 Guardar"}
+      </button>
+      <p className={`min-w-0 flex-1 text-[14px] font-semibold ${estado.color}`} role="status" aria-live="polite">
+        {estado.texto}
+      </p>
     </div>
   );
 }

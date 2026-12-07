@@ -256,3 +256,22 @@ export function ciudadNormal(c: string): string {
     .map((p, i) => (i > 0 && MINUSCULAS.has(p) ? p : p[0].toUpperCase() + p.slice(1)))
     .join(" ");
 }
+
+/* ---------- cambios que todavía no llegan a la nube ---------- */
+
+const LLAVE_SIN_SUBIR = "santiago-sin-subir-v1";
+
+export function leerSinSubir(): Set<string> {
+  try {
+    const v = JSON.parse(localStorage.getItem(LLAVE_SIN_SUBIR) ?? "[]");
+    return new Set(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function guardarSinSubir(s: Set<string>) {
+  try {
+    localStorage.setItem(LLAVE_SIN_SUBIR, JSON.stringify([...s]));
+  } catch {}
+}
