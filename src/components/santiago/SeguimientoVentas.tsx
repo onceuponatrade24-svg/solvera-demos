@@ -95,7 +95,7 @@ export function SeguimientoVentas({
   const [soloVarias, setSoloVarias] = useState(false);
   const [filtroOrigen, setFiltroOrigen] = useState<Origen | "">("");
   const [filtroCiudad, setFiltroCiudad] = useState("");
-  const [filtroContacto, setFiltroContacto] = useState<"" | "si" | "no">("");
+  const [filtroContacto, setFiltroContacto] = useState<"" | "si" | "no" | "ns">("");
   const [busca, setBusca] = useState("");
   const [llamadas, setLlamadas] = useState<Record<string, Llamada>>({});
   const [avisoGuardado, setAvisoGuardado] = useState(true);
@@ -288,7 +288,10 @@ export function SeguimientoVentas({
     const lista = (porAnio.get(anio) ?? []).filter(
       (r) => (!soloVarias || r.compras > 1) && (!filtroOrigen || r.origenes.includes(filtroOrigen)) &&
         (!filtroCiudad || (r.ciudad || "Sin ciudad") === filtroCiudad) &&
-        (!filtroContacto || contactado(llamadas[r.id]) === (filtroContacto === "si")),
+        (!filtroContacto ||
+          (filtroContacto === "ns"
+            ? llamadas[r.id]?.estatus === "no-seguimiento"
+            : contactado(llamadas[r.id]) === (filtroContacto === "si"))),
     );
     if (!q) return lista;
     return lista.filter((r) =>
@@ -322,6 +325,7 @@ export function SeguimientoVentas({
   const c = conteo(anio);
   const nContactados = (porAnio.get(anio) ?? []).filter((r) => contactado(llamadas[r.id])).length;
   const nSinContactar = c.total - nContactados;
+  const nNoSeguimiento = (porAnio.get(anio) ?? []).filter((r) => llamadas[r.id]?.estatus === "no-seguimiento").length;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-5">
@@ -338,11 +342,12 @@ export function SeguimientoVentas({
         </button>
       </header>
 
-      <section className="mt-4 grid grid-cols-2 gap-3" aria-label="Resumen de contacto">
+      <section className="mt-4 grid grid-cols-3 gap-2 sm:gap-3" aria-label="Resumen de contacto">
         {(
           [
             ["si", "Contactados", nContactados, "border-ok text-ok", "bg-ok"],
             ["no", "Sin contactar", nSinContactar, "border-bad text-bad", "bg-bad"],
+            ["ns", "No seguimiento", nNoSeguimiento, "border-warn text-warn", "bg-warn"],
           ] as const
         ).map(([clave, titulo, n, color, fondo]) => {
           const activo = filtroContacto === clave;
@@ -352,14 +357,14 @@ export function SeguimientoVentas({
               type="button"
               onClick={() => setFiltroContacto(activo ? "" : clave)}
               aria-pressed={activo}
-              className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors ${
+              className={`min-w-0 rounded-2xl border-2 px-2.5 py-3 text-left transition-colors sm:px-4 ${
                 activo ? `${fondo} border-transparent text-white` : `bg-white ${color}`
               }`}
             >
-              <span className="block text-[13px] font-bold uppercase tracking-[0.06em]">{titulo}</span>
-              <span className="block text-[32px] font-extrabold leading-tight">{n}</span>
+              <span className="block text-[11.5px] font-bold uppercase leading-tight tracking-[0.04em] sm:text-[13px]">{titulo}</span>
+              <span className="block text-[28px] font-extrabold leading-tight sm:text-[32px]">{n}</span>
               <span className={`block text-[12.5px] font-semibold ${activo ? "text-white" : "text-muted"}`}>
-                {activo ? "Mostrando solo estos · pica para ver todos" : `de ${c.total} en ${anio} · pica para verlos`}
+                {activo ? "Mostrando solo estos · pica para ver todos" : `de ${c.total} · pica para verlos`}
               </span>
             </button>
           );
