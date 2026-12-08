@@ -112,10 +112,13 @@ export async function prueba(p: Prospecto, variante: string) {
 }
 
 /** Revisa los hilos con correo enviado: si alguien respondió, rebotó o pidió baja, lo marca y detiene la secuencia. */
-export async function revisarRespuestas(limite = 120) {
+export type Respuesta = { empresa: string; ciudad: string; correo: string; estatus: string; de: string; texto: string };
+
+export async function revisarRespuestas(limite = 120): Promise<Respuesta[]> {
   const todos = Object.values(await leerTodos());
   const abiertos = todos.filter((p) => p.hilo && p.estatus === "en-secuencia").slice(0, limite);
   const cambiados: Prospecto[] = [];
+  const salida: Respuesta[] = [];
   for (const p of abiertos) {
     try {
       const h = await google(`${GMAIL}/threads/${p.hilo}?format=metadata&metadataHeaders=From`);
@@ -125,16 +128,43 @@ export async function revisarRespuestas(limite = 120) {
       });
       if (!ajenos.length) continue;
       const de = ajenos.map((m: { payload?: { headers?: { name: string; value: string }[] } }) => (m.payload?.headers ?? []).find((x) => /^from$/i.test(x.name))?.value ?? "").join(" ");
-      const texto = ajenos.map((m: { snippet?: string }) => m.snippet ?? "").join(" ");
+      const texto = ajenos.map((m: { snippet?: string }) => m.snippet ?? "").join(" ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
       const n: Prospecto = { ...p, respondio: hoyMx(), cambio: new Date().toISOString() };
       if (/mailer-daemon|postmaster|mail delivery/i.test(de)) n.estatus = "rebote";
       else if (/^\s*(baja|no me interesa|no gracias|remove|unsubscribe)/i.test(texto)) n.estatus = /baja|remove|unsubscribe/i.test(texto) ? "baja" : "no-interesa";
       else n.estatus = "respondio";
+      if (n.estatus !== "rebote") n.notas = `Respuesta ${hoyMx()}: ${texto.slice(0, 300)}${p.notas ? `\n${p.notas}` : ""}`;
       cambiados.push(n);
+      salida.push({ empresa: p.empresa, ciudad: p.ciudad, correo: p.correo, estatus: n.estatus, de, texto: texto.slice(0, 400) });
     } catch {}
   }
   await guardar(cambiados);
-  return cambiados.map((p) => ({ empresa: p.empresa, estatus: p.estatus }));
+  return salida;
+}
+
+const ESTATUS_TEXTO: Record<string, string> = { respondio: "Respondió", "no-interesa": "Dijo que no le interesa", baja: "Pidió no recibir más correos" };
+
+/** Avisa a Dirección (a su propio correo) cuando un prospecto contesta. Los rebotes no se avisan. */
+export async function alertar(respuestas: Respuesta[]) {
+  const r = respuestas.filter((x) => x.estatus !== "rebote");
+  if (!r.length) return 0;
+  const principal = r.find((x) => x.estatus === "respondio") ?? r[0];
+  const asunto = r.length === 1 ? `🔔 Te contestó ${principal.empresa} (${principal.ciudad})` : `🔔 Te contestaron ${r.length} prospectos: ${principal.empresa} y más`;
+  const cuerpo = [
+    "Aviso automático del tablero de prospectos.",
+    "",
+    ...r.flatMap((x) => [
+      `• ${x.empresa} (${x.ciudad}) · ${ESTATUS_TEXTO[x.estatus] ?? x.estatus}`,
+      `  De: ${x.de}`,
+      `  Dijo: "${x.texto}"`,
+      "",
+    ]),
+    "Contéstale desde Gmail en el mismo hilo (busca el nombre de la empresa en tu bandeja).",
+    "Tablero: https://solvera-demos.vercel.app/prospectos",
+  ].join("\n");
+  const c = await leerConfig();
+  await mandar({ para: ORGANIZADOR, asunto, cuerpo, nombre: `Tablero de prospectos (${c.firmaNombre})` });
+  return r.length;
 }
 
 /** Manda UN correo: primero un seguimiento que ya toque; si no hay, uno nuevo (rotando ciudad y versión). */
