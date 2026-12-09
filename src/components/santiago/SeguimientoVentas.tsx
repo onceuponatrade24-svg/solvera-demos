@@ -95,7 +95,7 @@ export function SeguimientoVentas({
   const [soloVarias, setSoloVarias] = useState(false);
   const [filtroOrigen, setFiltroOrigen] = useState<Origen | "">("");
   const [filtroCiudad, setFiltroCiudad] = useState("");
-  const [filtroContacto, setFiltroContacto] = useState<"" | "si" | "no" | "ns">("");
+  const [filtroContacto, setFiltroContacto] = useState<"" | "si" | "no" | "s" | "ns">("");
   const [busca, setBusca] = useState("");
   const [llamadas, setLlamadas] = useState<Record<string, Llamada>>({});
   const [avisoGuardado, setAvisoGuardado] = useState(true);
@@ -291,6 +291,8 @@ export function SeguimientoVentas({
         (!filtroContacto ||
           (filtroContacto === "ns"
             ? llamadas[r.id]?.estatus === "no-seguimiento"
+            : filtroContacto === "s"
+            ? llamadas[r.id]?.estatus === "seguimiento"
             : contactado(llamadas[r.id]) === (filtroContacto === "si"))),
     );
     if (!q) return lista;
@@ -342,11 +344,12 @@ export function SeguimientoVentas({
         </button>
       </header>
 
-      <section className="mt-4 grid grid-cols-3 gap-2 sm:gap-3" aria-label="Resumen de contacto">
+      <section className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" aria-label="Resumen de contacto">
         {(
           [
-            ["si", "Contactados", nContactados, "border-ok text-ok", "bg-ok"],
+            ["si", "Contactados", nContactados, "border-ink text-ink", "bg-ink"],
             ["no", "Sin contactar", nSinContactar, "border-bad text-bad", "bg-bad"],
+            ["s", "Seguimiento", c.seg, "border-ok text-ok", "bg-ok"],
             ["ns", "No seguimiento", nNoSeguimiento, "border-warn text-warn", "bg-warn"],
           ] as const
         ).map(([clave, titulo, n, color, fondo]) => {
