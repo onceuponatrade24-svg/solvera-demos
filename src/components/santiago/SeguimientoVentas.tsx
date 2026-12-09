@@ -641,9 +641,15 @@ function fechaBonita(v?: string) {
   return `${+m[3]} de ${meses[+m[2] - 1]} a las ${m[4]}:${m[5]}`;
 }
 
+function tituloInicial(r: Registro, l: Llamada) {
+  return l.meetTitulo || `Videollamada · ${r.cliente}${l.producto && PRODUCTOS.includes(l.producto) ? ` · ${l.producto}` : ""}`;
+}
+
 /**
- * Con Google conectado: crea la reunión de Meet (Dirección organiza, Edgar invitado,
- * transcripción automática). Sin Google: abre Google Calendar con los datos llenos.
+ * Con Google conectado: abre una ventana donde Edgar pone nombre, fecha y hora, crea la
+ * reunión de Meet (Dirección organiza, Edgar invitado, transcripción automática) y luego
+ * le enseña la liga con botones para copiarla y mandársela al cliente.
+ * Sin Google: abre Google Calendar con los datos llenos.
  */
 function AgendarMeet({
   r,
@@ -658,29 +664,20 @@ function AgendarMeet({
   google: boolean;
   guardar: (c: Partial<Llamada>) => void;
 }) {
-  const [estado, setEstado] = useState<"" | "creando">("");
-  const [msg, setMsg] = useState("");
+  const [abierta, setAbierta] = useState(false);
 
   if (l.meet) {
-    const texto = `Hola ${r.cliente.split(" ")[0]}, te comparto la liga de nuestra videollamada${
-      fechaBonita(l.videollamada) ? ` del ${fechaBonita(l.videollamada)}` : ""
-    }: ${l.meet}`;
     return (
       <div className="grid w-[170px] gap-1 text-[12.5px]">
         <span className="font-bold text-ok">✓ Meet agendado</span>
+        {l.meetTitulo && <span className="truncate text-muted" title={l.meetTitulo}>{l.meetTitulo}</span>}
+        <button type="button" onClick={() => setAbierta(true)} className={`${BOTON} !border-ok !text-ok`}>
+          🔗 Compartir link
+        </button>
         <a href={l.meet} target="_blank" rel="noopener" className="font-semibold text-ink underline-offset-2 hover:underline">
           Abrir Meet
         </a>
-        {r.celular && (
-          <a href={`${waUrl(r.celular)}?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener" className="font-semibold text-ok underline-offset-2 hover:underline">
-            Mandar liga al cliente
-          </a>
-        )}
-        {l.meetEvento && (
-          <a href={l.meetEvento} target="_blank" rel="noopener" className="text-muted underline-offset-2 hover:underline">
-            Ver en calendario
-          </a>
-        )}
+        {abierta && <VentanaMeet r={r} l={l} codigo={codigo} guardar={guardar} cerrar={() => setAbierta(false)} />}
       </div>
     );
   }
@@ -693,11 +690,48 @@ function AgendarMeet({
     );
   }
 
+  return (
+    <div className="grid w-[170px] gap-1">
+      <button type="button" onClick={() => setAbierta(true)} className={BOTON}>
+        Agendar Meet
+      </button>
+      {abierta && <VentanaMeet r={r} l={l} codigo={codigo} guardar={guardar} cerrar={() => setAbierta(false)} />}
+    </div>
+  );
+}
+
+function VentanaMeet({
+  r,
+  l,
+  codigo,
+  guardar,
+  cerrar,
+}: {
+  r: Registro;
+  l: Llamada;
+  codigo: string;
+  guardar: (c: Partial<Llamada>) => void;
+  cerrar: () => void;
+}) {
+  const [titulo, setTitulo] = useState(tituloInicial(r, l));
+  const [inicio, setInicio] = useState(l.videollamada ?? "");
+  const [creada, setCreada] = useState<{ meet: string; evento: string; titulo: string; inicio: string } | null>(
+    l.meet ? { meet: l.meet, evento: l.meetEvento ?? "", titulo: tituloInicial(r, l), inicio: l.videollamada ?? "" } : null,
+  );
+  const [estado, setEstado] = useState<"" | "creando">("");
+  const [msg, setMsg] = useState("");
+  const [copiado, setCopiado] = useState(false);
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && cerrar();
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [cerrar]);
+
   const crear = async () => {
-    if (!l.videollamada) {
-      setMsg("Primero pon fecha y hora en Videollamada.");
-      return;
-    }
+    const nombre = titulo.replace(/\s+/g, " ").trim();
+    if (!nombre) return setMsg("Escribe el nombre de la reunión.");
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(inicio)) return setMsg("Elige la fecha y la hora.");
     setEstado("creando");
     setMsg("");
     try {
@@ -706,7 +740,8 @@ function AgendarMeet({
         method: "POST",
         headers: { "Content-Type": "application/json", "x-codigo": codigo },
         body: JSON.stringify({
-          inicio: l.videollamada,
+          titulo: nombre,
+          inicio: inicio.slice(0, 16),
           cliente: r.cliente,
           celular: r.celular,
           ciudad: r.ciudad,
@@ -717,7 +752,8 @@ function AgendarMeet({
       });
       const d = await res.json().catch(() => null);
       if (!res.ok || !d?.meet) throw new Error(d?.error || "No se pudo crear la reunión.");
-      guardar({ meet: d.meet, meetEvento: d.evento ?? "" });
+      guardar({ meet: d.meet, meetEvento: d.evento ?? "", meetTitulo: nombre, videollamada: inicio.slice(0, 16) });
+      setCreada({ meet: d.meet, evento: d.evento ?? "", titulo: nombre, inicio: inicio.slice(0, 16) });
       if (d.aviso) setMsg(d.aviso);
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "No se pudo crear la reunión.");
@@ -726,12 +762,125 @@ function AgendarMeet({
     }
   };
 
+  const nombreCliente = r.cliente.split(" ")[0];
+  const texto = creada
+    ? `Hola ${nombreCliente}, te comparto la liga de nuestra videollamada "${creada.titulo}"${
+        fechaBonita(creada.inicio) ? ` del ${fechaBonita(creada.inicio)} (hora del centro de México)` : ""
+      }:\n${creada.meet}`
+    : "";
+
+  const copiar = async () => {
+    if (!creada) return;
+    try {
+      await navigator.clipboard.writeText(creada.meet);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = creada.meet;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    setCopiado(true);
+    setTimeout(() => setCopiado(false), 2500);
+  };
+  const compartir = async () => {
+    try {
+      await navigator.share({ title: creada?.titulo, text: texto });
+    } catch {}
+  };
+  const puedeCompartir = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const boton = "flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-4 text-[15px] font-bold";
+
   return (
-    <div className="grid w-[170px] gap-1">
-      <button type="button" onClick={crear} disabled={estado === "creando"} className={BOTON}>
-        {estado === "creando" ? "Creando Meet…" : "Agendar Meet"}
-      </button>
-      {msg && <span className="text-[12px] font-semibold text-warn">{msg}</span>}
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={creada ? "Compartir link de la reunión" : "Agendar reunión de Meet"}
+      onClick={(e) => e.target === e.currentTarget && cerrar()}
+    >
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 text-left shadow-xl">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="label text-solar">{creada ? "Reunión lista" : "Agendar Meet"}</p>
+            <h2 className="text-[20px] font-extrabold leading-tight">{r.cliente}</h2>
+          </div>
+          <button type="button" onClick={cerrar} className="rounded-full border border-line2 px-3 py-1 text-[13px] font-bold">
+            Cerrar
+          </button>
+        </div>
+
+        {!creada ? (
+          <div className="mt-4 grid gap-3">
+            <label className="grid gap-1 text-[13px] font-bold">
+              Nombre de la reunión
+              <input
+                type="text"
+                value={titulo}
+                maxLength={120}
+                onChange={(e) => setTitulo(e.target.value)}
+                className="rounded-xl border border-line2 px-3 py-2.5 text-[15px] font-normal outline-none focus:border-solar"
+              />
+            </label>
+            <label className="grid gap-1 text-[13px] font-bold">
+              Fecha y hora (hora del centro de México)
+              <input
+                type="datetime-local"
+                value={inicio}
+                onChange={(e) => setInicio(e.target.value)}
+                className="rounded-xl border border-line2 px-3 py-2.5 text-[15px] font-normal outline-none focus:border-solar"
+              />
+            </label>
+            <p className="text-[12.5px] text-muted">Dura 1 hora. Edgar queda invitado y la transcripción se activa sola.</p>
+            <button type="button" onClick={crear} disabled={estado === "creando"} className={`${boton} bg-solar text-white disabled:opacity-60`}>
+              {estado === "creando" ? "Creando reunión…" : "Crear reunión"}
+            </button>
+            {msg && <p className="text-[13px] font-semibold text-warn">{msg}</p>}
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-3">
+            <div className="rounded-2xl bg-peach p-3">
+              <p className="text-[14px] font-bold">{creada.titulo}</p>
+              {fechaBonita(creada.inicio) && <p className="text-[13px] text-muted">{fechaBonita(creada.inicio)}</p>}
+              <p className="mt-2 break-all text-[16px] font-bold text-ink">{creada.meet}</p>
+            </div>
+            <button type="button" onClick={copiar} className={`${boton} border-2 border-ink text-ink`}>
+              {copiado ? "✓ Link copiado" : "📋 Copiar link"}
+            </button>
+            <a
+              href={`${r.celular ? waUrl(r.celular) : "https://wa.me/"}?text=${encodeURIComponent(texto)}`}
+              target="_blank"
+              rel="noopener"
+              className={`${boton} bg-ok text-white`}
+            >
+              💬 Mandar por WhatsApp{r.celular ? " al cliente" : ""}
+            </a>
+            <a
+              href={`mailto:?subject=${encodeURIComponent(creada.titulo)}&body=${encodeURIComponent(texto)}`}
+              className={`${boton} border-2 border-line2 text-ink`}
+            >
+              ✉️ Mandar por correo
+            </a>
+            {puedeCompartir && (
+              <button type="button" onClick={compartir} className={`${boton} border-2 border-line2 text-ink`}>
+                📤 Compartir por otra app
+              </button>
+            )}
+            <div className="flex flex-wrap justify-center gap-4 text-[13px] font-semibold">
+              <a href={creada.meet} target="_blank" rel="noopener" className="underline-offset-2 hover:underline">
+                Abrir Meet
+              </a>
+              {creada.evento && (
+                <a href={creada.evento} target="_blank" rel="noopener" className="text-muted underline-offset-2 hover:underline">
+                  Ver en calendario
+                </a>
+              )}
+            </div>
+            {msg && <p className="text-[13px] font-semibold text-warn">{msg}</p>}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

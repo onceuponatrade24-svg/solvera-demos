@@ -53,6 +53,7 @@ export async function POST(req: Request) {
       nivelWeb: limpiar(l.nivelWeb, 60),
       meet: /^https:\/\/meet\.google\.com\/[a-z-]+$/.test(String(l.meet ?? "")) ? l.meet : "",
       meetEvento: /^https:\/\/www\.google\.com\/calendar\//.test(String(l.meetEvento ?? "")) ? limpiar(l.meetEvento, 300) : "",
+      meetTitulo: limpiar(l.meetTitulo, 120),
       cambio: new Date().toISOString(),
     };
   }

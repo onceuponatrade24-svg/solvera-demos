@@ -173,6 +173,8 @@ export type Llamada = {
   meet?: string;
   /** Liga al evento en Google Calendar */
   meetEvento?: string;
+  /** Nombre que Edgar le puso a la reunión */
+  meetTitulo?: string;
 };
 
 /** Soluciones de Solvera que se le pueden ofrecer al cliente (mismas que en el dashboard). */

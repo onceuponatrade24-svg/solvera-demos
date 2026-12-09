@@ -48,7 +48,7 @@ export async function POST(req: Request) {
 
   try {
     const r = await crearReunion({
-      titulo: `Videollamada · ${cliente}${producto ? ` · ${producto}` : ""}`,
+      titulo: txt(b.titulo, 120) || `Videollamada · ${cliente}${producto ? ` · ${producto}` : ""}`,
       descripcion: lineas.join("\n"),
       inicio,
       minutos: 60,
