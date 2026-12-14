@@ -146,9 +146,10 @@ let pool=[],winners=[],rot=0,spinning=false;
 // Premios y redes (aparte de la lógica del sorteo)
 const PRIZES={gen:'🎁 Premio general',patin:'🛴 Patín eléctrico Stylos'};
 const RKEY='rifa-posada-2026-redes';
-const RED_DEF={gen:'@jesportsgaming, La Perla, XZEAL',patin:'@jesportsgaming, La Perla, Stylos Tech'};
+const RED_DEF={gen:'@jesportsgaming, @laperla_gdl, @xzealmx',patin:'@jesportsgaming, @laperla_gdl, Stylos Tech'};
+const RED_OLD={gen:['@jesportsgaming, La Perla, XZEAL'],patin:['@jesportsgaming, La Perla, Stylos Tech']};
 let prize='gen',prizes=[];
-function loadRedes(){let r={};try{r=JSON.parse(localStorage.getItem(RKEY))||{}}catch(e){}$('redGen').value=r.gen??RED_DEF.gen;$('redPatin').value=r.patin??RED_DEF.patin;if(Array.isArray(r.prizes))prizes=r.prizes}
+function loadRedes(){let r={};try{r=JSON.parse(localStorage.getItem(RKEY))||{}}catch(e){}const v=k=>(r[k]==null||RED_OLD[k].includes(r[k]))?RED_DEF[k]:r[k];$('redGen').value=v('gen');$('redPatin').value=v('patin');if(Array.isArray(r.prizes))prizes=r.prizes}
 function saveRedes(){try{localStorage.setItem(RKEY,JSON.stringify({gen:$('redGen').value,patin:$('redPatin').value,prizes}))}catch(e){}}
 function redesDe(p){return $(p==='patin'?'redPatin':'redGen').value.split(',').map(s=>s.trim()).filter(Boolean)}
 function winLabel(i){const p=prizes[i];return p==='patin'?' 🛴 Patín':''}
