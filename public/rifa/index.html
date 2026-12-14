@@ -78,6 +78,7 @@ textarea{width:100%;height:220px;background:var(--bg);color:var(--ink);border:1p
 .chk{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);margin:4px 0}
 .note{color:var(--mut);font-size:12px;margin:8px 0 0}
 .inp{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:14px system-ui,sans-serif;margin-bottom:6px}
+.rccode{font:800 34px/1.2 ui-monospace,monospace;letter-spacing:6px;color:var(--gold);margin:6px 0}
 #winners em{font-style:normal;color:var(--gold);font-size:.8em;font-weight:600}
 @media(min-width:1600px){#winners{font-size:22px}}
 </style>
@@ -86,6 +87,16 @@ textarea{width:100%;height:220px;background:var(--bg);color:var(--ink);border:1p
     <h2>🏆 Ganadores</h2>
     <ol id="winners"></ol>
     <div class="row"><button class="btn" id="copyW">Copiar ganadores</button><button class="btn" id="reset">Reiniciar rifa</button></div>
+  </div>
+  <div class="card">
+    <h2>📱 Control desde el celular</h2>
+    <div id="rcOff"><p class="note" style="margin:0 0 8px">Gira la ruleta desde tu celular mientras esta pantalla se proyecta.</p><button class="btn pri" id="rcOn">Activar control remoto</button></div>
+    <div id="rcBox" hidden>
+      <p class="note" style="margin:0">En tu celular abre <b id="rcUrl"></b> y escribe este código:</p>
+      <div class="rccode" id="rcCode"></div>
+      <p class="note" id="rcStatus" style="margin:0 0 8px">Esperando al celular…</p>
+      <button class="btn" id="rcOffBtn">Desactivar</button>
+    </div>
   </div>
   <div class="card">
     <h2>📲 Redes que deben seguir</h2>
@@ -137,7 +148,9 @@ textarea{width:100%;height:220px;background:var(--bg);color:var(--ink);border:1p
 <canvas id="confetti"></canvas>
 
 <script>
-const ALL=["Mito", "KirboBless", "Cszr", "Eddward", "QuizMagik", "SkibidiSixSevenaldoPapoi", "Moka", "Uuak", "Pancho Nopales", "Ponga_la_Crazy", "Fercho.", "LittN! ඞ", "Aldrich", "ShyRobyS", "Sisqui", "Chag", "MKBigBoss", "El100tifiko", "Lynx", "ChronoSB", "D5", "Catorce", "Emil", "Cheafffy", "Lalo", "KNolito", "Urik7u7", "Genialo", "RigbyTP", "Chipz Fuego", "El Gran Soldador", "Unber", "Rio", "Davo", "Paul Beas", "Tambor", "Mr. Bruh ඞ", "PeluZa", "El Tio Gamyi", "lDark", "Zavala06", "T0nny", "Toto", "Xidny", "Penelope", "Lil Mr Raul ඞ", "Pioj12", "beatZR5", "Kury", "Espi", "Miquella", "Living", "Xan Darei", "hiroshi", "Milo Scorpius", "DiegoMaquinito", "Mauhvenom", "memoriaFGC", "KIM_APB", "Estoro", "Cisar", "Noro", "Bonnyboy", "Chazz", "BananinMcMx", "Leaf", "El Yemme", "LaBocchi", "Chiraxar", "Gussy", "Pedro_4849", "YORKY!", "Chupetin", "ItsJustAlexy", "Kendrick Hood", "Theleaderbro", "W0nder", "LAB", "Jacomorfo", "Rojas", "Geduv", "DOL", "oniura", "Jeffz", "LordWatts", "Darklitz", "Major Tom", "Jeslito34", "Sir master", "Delirium", "Camacho", "Alfonsito", "FinixOj", "Tlaca", "Y0SHIK1LL3R", "Ulut", "Saco", "Dr.Eddy", "Mena.", "Hurajima", "o-S", "CK", "Charlos", "P4J", "Zurdo", "Deadvone", "NoirAvatar", "AxL-", "Amara λ", "AlexGoku", "Cardy", "~Behse", "Shua", "Uriel Velorio", "Vicaron", "Katakuri", "Res6tSam", "Zword", "Bernie", "ZEUS", "Glez", "cu4dr0", "DragoCario", "Chimemax", "Soy_Tatan", "NIKong", "Blade", "yandelo", "Umad", "MkLeo", "Chisaaaa", "SBGera", "SavioR", "Suju", "Ang", "RTG", "JaSK", "FuerzaDON", "Alice", "OkutaKami", "Peeck", "Poncho", "NoraNeko", "Donovan", "Whitie-Wolf", "BlackAce", "Blues", "iDarkbay", "Fofinho", "dasifu", "obleas", "Picol", "TeLLme", "Whisky", "Lucis", "Yeits", "Mercurio", "Wasavi94", "Tinky Winky", "Lubra", "Alguien efete 5", "Dokja", "Dany", "XKiX", "eku", "Pain", "YaiLen", "Laa Laa", "Dipsy", "PitoBoy", "Sparky", "Rojo", "Special_K", "MKBIGSHOT!", "SitronelaPower", "Alexito", "Chivo", "MatZuGo", "V3lkx", "Rogue !", "Duplex", "Megu!", "MKLaw", "Blaze", "DragKitty", "pool", "D'RANGØ", "Osva", "CORE.", "Jalisco Esports (Crew)", "Outlaws (Crew)", "Outlaws Academy (Crew)", "C.U.M. (Crew)", "MC", "Javx", "Samazure", "WaKa", "AlanDiss", "JMODSHOOTING", "Quecho Z", "Digolasplas67", "Adicto a los trans", "Abrsgam249", "Yoshibran", "Alaneitor", "Jesu5", "Georgieboy", "KEVSEXO", "Franja", "Mibs", "Bedgar", "Arkveld", "Red", "Junfez", "Murder", "Redemption W (Crew)", "Aioria", "Iñaqui", "ECO", "Quintero", "ThaHarris", "CHARLIE*", "Fallen", "GutNun", "Jackø", "K-OTS テア", "convex", "Liadz", "MrDino023", "Br1", "GoJ0", "T.B.I. (Crew)", "Deg0", "CARLO", "PlayerM", "Gio(n.n)/", "EPH (Crew)", "Liga Jamon (Crew)", "Elpandaph", "Gio(n.n)/", "Br1", "Aikx", "ghostmin", "Fortune Ferret (Crew)", "mxcube", "leza", "iemika", "MXCube", "guancarlos12", "Templario", "High Heeckler", "Eshau_h", "Perkin", "EIOGAMER", "Dantekller", "heyTookus", "A.S.P.C. (Crew)", "SantiagoXT", "Waka-Waka", "THERAVENpp", "Sirenoman", "Churros", "Stan", "Carlitos", "DuaKan Lipa", "Panchoman", "Splayer3046", "Dancing", "NeZonso", "LeSou", "Xavo", "SPIKE", "Amanda", "Evelyn", "Dalia"];
+const ALL=["Mito", "KirboBless", "Cszr", "Eddward", "QuizMagik", "SkibidiSixSevenaldoPapoi", "Moka", "Uuak", "Pancho Nopales", "Ponga_la_Crazy", "Fercho.", "LittN! ඞ", "Aldrich", "ShyRobyS", "Sisqui", "Chag", "MKBigBoss", "El100tifiko", "Lynx", "ChronoSB", "D5", "Catorce", "Emil", "Cheafffy", "Lalo", "KNolito", "Urik7u7", "Genialo", "RigbyTP", "Chipz Fuego", "El Gran Soldador", "Unber", "Rio", "Davo", "Paul Beas", "Tambor", "Mr. Bruh ඞ", "PeluZa", "El Tio Gamyi", "lDark", "Zavala06", "T0nny", "Toto", "Xidny", "Penelope", "Lil Mr Raul ඞ", "Pioj12", "beatZR5", "Kury", "Espi", "Miquella", "Living", "Xan Darei", "hiroshi", "Milo Scorpius", "DiegoMaquinito", "Mauhvenom", "memoriaFGC", "KIM_APB", "Estoro", "Cisar", "Noro", "Bonnyboy", "Chazz", "BananinMcMx", "Leaf", "El Yemme", "LaBocchi", "Chiraxar", "Gussy", "Pedro_4849", "YORKY!", "Chupetin", "ItsJustAlexy", "Kendrick Hood", "Theleaderbro", "W0nder", "LAB", "Jacomorfo", "Rojas", "Geduv", "DOL", "oniura", "Jeffz", "LordWatts", "Darklitz", "Major Tom", "Jeslito34", "Sir master", "Delirium", "Camacho", "Alfonsito", "FinixOj", "Tlaca", "Y0SHIK1LL3R", "Ulut", "Saco", "Dr.Eddy", "Mena.", "Hurajima", "o-S", "CK", "Charlos", "P4J", "Zurdo", "Deadvone", "NoirAvatar", "AxL-", "Amara λ", "AlexGoku", "Cardy", "~Behse", "Shua", "Uriel Velorio", "Vicaron", "Katakuri", "Res6tSam", "Zword", "Bernie", "ZEUS", "Glez", "cu4dr0", "DragoCario", "Chimemax", "Soy_Tatan", "NIKong", "Blade", "yandelo", "Umad", "MkLeo", "Chisaaaa", "SBGera", "SavioR", "Suju", "Ang", "RTG", "JaSK", "FuerzaDON", "Alice", "OkutaKami", "Peeck", "Poncho", "NoraNeko", "Donovan", "Whitie-Wolf", "BlackAce", "Blues", "iDarkbay", "Fofinho", "dasifu", "obleas", "Picol", "TeLLme", "Whisky", "Lucis", "Yeits", "Mercurio", "Wasavi94", "Tinky Winky", "Lubra", "Alguien efete 5", "Dokja", "Dany", "XKiX", "eku", "Pain", "YaiLen", "Laa Laa", "Dipsy", "PitoBoy", "Sparky", "Rojo", "Special_K", "MKBIGSHOT!", "SitronelaPower", "Alexito", "Chivo", "MatZuGo", "V3lkx", "Rogue !", "Duplex", "Megu!", "MKLaw", "Blaze", "DragKitty", "pool", "D'RANGØ", "Osva", "CORE.", "Jalisco Esports (Crew)", "Outlaws (Crew)", "Outlaws Academy (Crew)", "C.U.M. (Crew)", "MC", "Javx", "Samazure", "WaKa", "AlanDiss", "JMODSHOOTING", "Quecho Z", "Digolasplas67", "Adicto a los trans", "Abrsgam249", "Yoshibran", "Alaneitor", "Jesu5", "Georgieboy", "KEVSEXO", "Franja", "Mibs", "Bedgar", "Arkveld", "Red", "Junfez", "Murder", "Redemption W (Crew)", "Aioria", "Iñaqui", "ECO", "Quintero", "ThaHarris", "CHARLIE*", "Fallen", "GutNun", "Jackø", "K-OTS テア", "convex", "Liadz", "MrDino023", "Br1", "GoJ0", "T.B.I. (Crew)", "Deg0", "CARLO", "PlayerM", "Gio(n.n)/", "EPH (Crew)", "Liga Jamon (Crew)", "Elpandaph", "Gio(n.n)/", "Br1", "Aikx", "ghostmin", "Fortune Ferret (Crew)", "mxcube", "leza", "iemika", "MXCube", "guancarlos12", "Templario", "High Heeckler", "Eshau_h", "Perkin", "EIOGAMER", "Dantekller", "heyTookus", "A.S.P.C. (Crew)", "SantiagoXT", "Waka-Waka", "THERAVENpp", "Sirenoman", "Churros", "Stan", "Carlitos", "DuaKan Lipa", "Panchoman", "Splayer3046", "Dancing", "NeZonso", "LeSou", "Xavo", "SPIKE", "Amanda", "Evelyn", "Dalia", "Christina"];
+// Agregados después de publicar: entran también a una rifa ya guardada en este navegador
+const AGREGADOS=["Christina"];
 const KEY='rifa-posada-2026-v2';
 const $=id=>document.getElementById(id);
 const isCrew=n=>/\(crew\)\s*$/i.test(n);
@@ -238,6 +251,7 @@ function done(w){
   save();
   if($('optRemove').checked){pending=true}else render();
   renderWinnersOnly();
+  rcSend({girando:false,ganador:name,premio:prize,quedan:pool.length,ganadores:winners.length});
 }
 let pending=false;
 function addWinLi(w,n,i){const li=document.createElement('li');li.textContent=n;const t=winLabel(i);if(t){const e=document.createElement('em');e.textContent=t;li.appendChild(e)}w.appendChild(li)}
@@ -270,7 +284,26 @@ $('copyW').onclick=()=>{const b=$('copyW');navigator.clipboard.writeText(winners
 document.querySelectorAll('.pz').forEach(b=>b.onclick=()=>{if(spinning)return;prize=b.dataset.p;document.querySelectorAll('.pz').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('redGen').oninput=saveRedes;$('redPatin').oninput=saveRedes;
 loadRedes();
+// Control remoto: el celular manda órdenes por /api/rifa y esta pantalla las ejecuta
+const RCKEY='rifa-posada-2026-sala';
+let sala=null,lastCmd=null,rcTimer=null,rcFails=0;
+function rcSend(estado){if(!sala)return;fetch('/api/rifa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sala,accion:'estado',estado})}).catch(()=>{})}
+function setPrize(p){prize=p==='patin'?'patin':'gen';document.querySelectorAll('.pz').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===prize))}
+async function rcPoll(){if(!sala)return;try{const r=await fetch('/api/rifa?sala='+sala,{cache:'no-store'});const d=await r.json();if(!d.ok)throw 0;rcFails=0;
+    const c=d.cmd;if(lastCmd===null){lastCmd=c?c.id:'';localStorage.setItem(RCKEY,JSON.stringify({sala,lastCmd}))}
+    else if(c&&c.id!==lastCmd){lastCmd=c.id;localStorage.setItem(RCKEY,JSON.stringify({sala,lastCmd}));
+      {if(c.accion==='girar'&&!spinning){setPrize(c.premio);$('modal').classList.remove('on');flush();rcSend({girando:true,premio:prize,quedan:pool.length,ganadores:winners.length});spin()}
+        else if(c.accion==='cerrar'){$('modal').classList.remove('on');flush();rcSend({girando:false,premio:prize,quedan:pool.length,ganadores:winners.length})}}}
+    $('rcStatus').textContent='✅ Conectado. Lista para recibir órdenes.';}
+  catch(e){rcFails++;if(rcFails>2)$('rcStatus').textContent='⚠️ Sin conexión con el control. Revisa el internet.'}
+  rcTimer=setTimeout(rcPoll,1200)}
+function rcStart(code,last){sala=code;lastCmd=last??null;$('rcCode').textContent=sala;$('rcUrl').textContent=location.host+'/rifa/control';$('rcOff').hidden=true;$('rcBox').hidden=false;
+  localStorage.setItem(RCKEY,JSON.stringify({sala,lastCmd}));clearTimeout(rcTimer);rcPoll();rcSend({girando:false,premio:prize,quedan:pool.length,ganadores:winners.length})}
+$('rcOn').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint32Array(6);crypto.getRandomValues(u);rcStart(Array.from(u,v=>A[v%A.length]).join(''),null)};
+$('rcOffBtn').onclick=()=>{sala=null;clearTimeout(rcTimer);localStorage.removeItem(RCKEY);$('rcOff').hidden=false;$('rcBox').hidden=true};
+try{const s0=JSON.parse(localStorage.getItem(RCKEY));if(s0&&s0.sala)setTimeout(()=>rcStart(s0.sala,s0.lastCmd??null),0)}catch(e){}
 if(!load())pool=baseList();
+else{const ya=new Set([...pool,...winners].map(n=>n.toLowerCase()));let add=false;for(const n of AGREGADOS)if(!ya.has(n.toLowerCase())){pool.push(n);add=true}if(add)save()}
 render();
 </script>
 </body>

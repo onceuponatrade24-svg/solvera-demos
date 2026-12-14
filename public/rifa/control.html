@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Control · Rifa Posada Gamer 2026</title>
+<link rel="icon" type="image/png" href="/rifa/assets/favicon.png">
+<meta name="theme-color" content="#0a0a2e">
+<style>
+:root{--bg:#0a0a2e;--panel:#17123f;--line:#3b2d78;--ink:#f7f4ff;--mut:#b4acd9;--pink:#d7262b;--gold:#f2b21c;--green:#1f9a4a}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(rgba(10,10,46,.82),rgba(10,10,46,.82)) fixed,url(/rifa/assets/banner.jpg) center/cover fixed,var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;gap:14px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px}
+header{display:flex;align-items:center;gap:10px}
+header img{width:48px;height:48px;border-radius:12px;box-shadow:0 0 0 2px var(--gold)}
+h1{font-size:20px;margin:0}
+.card{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
+.code{display:flex;gap:8px}
+.code input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font:800 24px ui-monospace,monospace;letter-spacing:5px;text-transform:uppercase;text-align:center}
+.btn{background:var(--line);padding:10px 14px;font-weight:700}
+.pz{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pz button{background:var(--bg);border:2px solid var(--line);padding:14px 8px;font-weight:800;font-size:16px}
+.pz button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1200}
+#girar{width:min(72vw,300px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#0007,#0007),url(/rifa/assets/logo.jpg) center/cover,var(--pink);box-shadow:0 0 0 8px #fff,0 10px 30px #000a;font-size:40px;font-weight:900;text-shadow:0 2px 8px #000;margin:10px 0}
+#girar:disabled{opacity:.55}
+#cerrar{width:100%;max-width:440px;padding:14px;font-size:17px}
+.st{text-align:center;font-size:15px;color:var(--mut);min-height:1.4em}
+.win{text-align:center}
+.win small{color:var(--gold);font-weight:800;letter-spacing:2px}
+.win b{display:block;font-size:30px;margin:4px 0;word-break:break-word}
+</style>
+</head>
+<body>
+<header><img src="/rifa/assets/logo.jpg" alt=""><h1>Control de la rifa</h1></header>
+
+<div class="card">
+  <label for="sala">Código que aparece en la computadora</label>
+  <div class="code"><input id="sala" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123"><button class="btn" id="conectar">Conectar</button></div>
+  <p class="st" id="st">Escribe el código para conectar.</p>
+</div>
+
+<div class="card">
+  <label>Premio de este giro</label>
+  <div class="pz"><button data-p="gen" aria-pressed="true">🎁 Premio general</button><button data-p="patin" aria-pressed="false">🛴 Patín Stylos</button></div>
+</div>
+
+<button id="girar" disabled>GIRAR</button>
+<button class="btn" id="cerrar" disabled>Cerrar ventana del ganador</button>
+
+<div class="card win" id="win" hidden><small id="winPz"></small><b id="winName"></b><span class="st" id="quedan"></span></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='rifa-posada-2026-control';
+let sala='',premio='gen',timer=null,est=null,esperando=false;
+const PZ={gen:'🎁 PREMIO GENERAL',patin:'🛴 PATÍN ELÉCTRICO STYLOS'};
+document.querySelectorAll('.pz button').forEach(b=>b.onclick=()=>{premio=b.dataset.p;document.querySelectorAll('.pz button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function pintar(){
+  const on=!!sala&&!!est;
+  $('girar').disabled=!on||est.girando||esperando;$('cerrar').disabled=!on;
+  if(!sala)return;
+  if(!est){$('st').textContent='Conectando… revisa que la computadora tenga el control activado.';return}
+  if(est.girando||esperando){$('st').textContent='🎡 Girando en la pantalla…';$('girar').textContent='…'}
+  else{$('st').textContent='✅ Conectado. Quedan '+est.quedan+' participantes.';$('girar').textContent='GIRAR'}
+  if(est.ganador&&!est.girando){$('win').hidden=false;$('winPz').textContent=PZ[est.premio]||'';$('winName').textContent=est.ganador;$('quedan').textContent='Ganador #'+est.ganadores}
+}
+async function poll(){
+  clearTimeout(timer);if(!sala)return;
+  try{const r=await fetch('/api/rifa?sala='+sala,{cache:'no-store'});const d=await r.json();
+    if(d.ok){if(d.estado){if(esperando&&d.estado.girando)esperando=false;if(esperando&&Date.now()-esperando>6000)esperando=false;est=d.estado}}
+    else $('st').textContent='⚠️ '+d.error;}
+  catch(e){$('st').textContent='⚠️ Sin internet. Reintentando…'}
+  pintar();timer=setTimeout(poll,1200);
+}
+async function mandar(accion){
+  try{const r=await fetch('/api/rifa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sala,accion,premio})});const d=await r.json();if(!d.ok)throw new Error(d.error)}
+  catch(e){$('st').textContent='⚠️ No se mandó la orden. Intenta otra vez.';esperando=false;pintar();return false}
+  return true;
+}
+$('conectar').onclick=()=>{const v=$('sala').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(v)){$('st').textContent='El código tiene 6 letras o números.';return}
+  sala=v;est=null;localStorage.setItem(KEY,sala);$('st').textContent='Conectando…';poll()};
+$('sala').onkeydown=e=>{if(e.key==='Enter')$('conectar').click()};
+$('girar').onclick=async()=>{if($('girar').disabled)return;esperando=Date.now();$('win').hidden=true;pintar();await mandar('girar')};
+$('cerrar').onclick=()=>mandar('cerrar');
+const q=new URLSearchParams(location.search).get('sala')||localStorage.getItem(KEY)||'';
+if(q){$('sala').value=q.toUpperCase();$('conectar').click()}
+</script>
+</body>
+</html>
