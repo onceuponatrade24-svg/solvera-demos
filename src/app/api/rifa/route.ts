@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
  * Control remoto de la ruleta (/rifa).
  * El celular manda órdenes (girar / cerrar) y la computadora del proyector las lee.
  * GET  ?sala=ABC123          → { cmd, estado }
- * POST { sala, accion:"girar"|"cerrar", premio }   (celular)
+ * POST { sala, accion:"girar"|"cerrar"|"reiniciar", premio }   (celular)
  * POST { sala, accion:"estado", estado }           (proyector)
  * Se guarda en el mismo Upstash Redis del proyecto, con caducidad de 2 días.
  */
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
   if (!SALA.test(sala)) return json({ ok: false, error: "Código de sala no válido." }, 400);
   if (!redis()) return json({ ok: false, error: "Sin base compartida." }, 503);
   try {
-    if (b.accion === "girar" || b.accion === "cerrar") {
+    if (b.accion === "girar" || b.accion === "cerrar" || b.accion === "reiniciar") {
       const premio = b.premio === "patin" ? "patin" : "gen";
       const cmd = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, accion: b.accion, premio };
       await comando(["SET", `rifa:cmd:${sala}`, JSON.stringify(cmd), "EX", TTL]);
@@ -83,6 +83,11 @@ export async function POST(req: Request) {
         premio: e.premio === "patin" ? "patin" : "gen",
         quedan: Number(e.quedan) || 0,
         ganadores: Number(e.ganadores) || 0,
+        lista: (Array.isArray(e.lista) ? e.lista : []).slice(-15).map((x: { n?: unknown; p?: unknown; i?: unknown }) => ({
+          i: Number(x?.i) || 0,
+          n: String(x?.n ?? "").slice(0, 80),
+          p: x?.p === "patin" ? "patin" : "gen",
+        })),
         t: Date.now(),
       };
       await comando(["SET", `rifa:est:${sala}`, JSON.stringify(estado), "EX", TTL]);
