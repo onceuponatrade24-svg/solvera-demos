@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruleta Rifa Posada Gamer 2026</title>
+<link rel="icon" type="image/png" href="/rifa/assets/favicon.png">
+<link rel="apple-touch-icon" href="/rifa/assets/logo.jpg">
+<meta name="claude:search" content="Ruleta de rifa para la Posada Gamer 2026. Gira una rueda con los gamertags de los asistentes y elige un ganador al azar; cada ganador puede quitarse de la rueda para seguir rifando. Rueda de colores sobre fondo oscuro, con lista de ganadores y lista de participantes editable. También: sorteo, tómbola, wheel of names, raffle picker.">
+<style>
+:root{--bg:#0a0a2e;--panel:#17123f;--line:#3b2d78;--ink:#f7f4ff;--mut:#b4acd9;--pink:#d7262b;--gold:#f2b21c;--green:#1f9a4a;--shade:rgba(10,10,46,.78)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(var(--shade),var(--shade)) fixed,url(/rifa/assets/banner.jpg) center/cover fixed,var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px}
+h1{font-size:clamp(20px,4vw,34px);margin:0;letter-spacing:.5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{text-align:center;padding:16px 12px 4px}
+header .brand{display:flex;align-items:center;justify-content:center;gap:12px}
+header .logo{width:clamp(44px,7vw,72px);height:clamp(44px,7vw,72px);border-radius:14px;object-fit:cover;box-shadow:0 0 0 3px var(--gold),0 4px 16px #000a;flex:none}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+main{display:grid;gap:16px;padding:12px;max-width:1200px;margin:0 auto;grid-template-columns:1fr}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);align-items:start}}
+@media(min-width:1600px){main{max-width:1760px;grid-template-columns:minmax(0,2fr) minmax(320px,1fr)}header p{font-size:18px}}
+</style>
+<header>
+  <div class="brand"><img class="logo" src="/rifa/assets/logo.jpg" alt="" onerror="this.remove()"><h1>Rifa Posada Gamer 2026 🎮</h1></div>
+  <p><span id="count">0</span> participantes en la ruleta</p>
+</header>
+
+<main>
+<style>
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.ticker{width:100%;max-width:640px;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 8px;font-size:clamp(22px,5vw,40px);font-weight:800;min-height:1.9em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wheelwrap{position:relative;width:min(100%,78vh,640px);aspect-ratio:1}
+@media(min-width:1600px){.wheelwrap{width:min(100%,68vh,860px)}.ticker{max-width:860px;font-size:48px}}
+#wheel{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 8px #fff2,0 0 60px color-mix(in srgb,var(--pink) 35%,transparent);will-change:transform;display:block}
+.pin{position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:38px solid var(--gold);filter:drop-shadow(0 3px 4px #000a);z-index:2}
+.hub{position:absolute;inset:0;margin:auto;width:24%;height:24%;border-radius:50%;background:linear-gradient(#0008,#0008),url(/rifa/assets/logo.jpg) center/cover,var(--pink);font-weight:900;font-size:clamp(16px,3.4vw,26px);box-shadow:0 0 0 6px #fff,0 6px 20px #000a;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000}
+.hub:disabled{opacity:.7;cursor:wait}
+.opts{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:14px;color:var(--mut)}
+.opts label{display:flex;gap:6px;align-items:center}
+.prize{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.prize span{color:var(--mut);font-size:15px;font-weight:700}
+.pz{background:var(--panel);border:2px solid var(--line);padding:10px 16px;font-size:16px;font-weight:700}
+.pz[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1200}
+@media(min-width:1600px){.pz{font-size:20px;padding:12px 22px}}
+</style>
+<section class="stage">
+  <div class="prize" role="group" aria-label="Premio de este giro"><span>Premio de este giro:</span><button class="pz" data-p="gen" aria-pressed="true">🎁 Premio general</button><button class="pz" data-p="patin" aria-pressed="false">🛴 Patín eléctrico Stylos</button></div>
+  <div class="ticker" id="ticker">¡Dale a GIRAR!</div>
+  <div class="wheelwrap">
+    <div class="pin"></div>
+    <canvas id="wheel" width="1400" height="1400"></canvas>
+    <button class="hub" id="spin">GIRAR</button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="optRemove" checked> Quitar al ganador de la ruleta</label>
+    <label><input type="checkbox" id="optSound" checked> Sonido</label>
+  </div>
+</section>
+
+<style>
+.side{display:grid;gap:16px;min-width:0}
+.card{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 8px;font-size:16px}
+#winners{margin:0;padding-left:26px;font-size:18px;font-weight:700}
+#winners li{padding:3px 0}
+.empty{color:var(--mut);font-size:14px;font-weight:400}
+textarea{width:100%;height:220px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:14px/1.4 ui-monospace,monospace;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{background:var(--line);padding:8px 12px;font-size:14px}
+.btn.pri{background:var(--green);color:#fff;font-weight:700}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);margin:4px 0}
+.note{color:var(--mut);font-size:12px;margin:8px 0 0}
+.inp{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:14px system-ui,sans-serif;margin-bottom:6px}
+#winners em{font-style:normal;color:var(--gold);font-size:.8em;font-weight:600}
+@media(min-width:1600px){#winners{font-size:22px}}
+</style>
+<aside class="side">
+  <div class="card">
+    <h2>🏆 Ganadores</h2>
+    <ol id="winners"></ol>
+    <div class="row"><button class="btn" id="copyW">Copiar ganadores</button><button class="btn" id="reset">Reiniciar rifa</button></div>
+  </div>
+  <div class="card">
+    <h2>📲 Redes que deben seguir</h2>
+    <label class="chk" for="redGen">Premio general (separa con comas)</label>
+    <input class="inp" id="redGen">
+    <label class="chk" for="redPatin">Patín eléctrico Stylos</label>
+    <input class="inp" id="redPatin">
+    <p class="note">Se muestran en la ventana del ganador. Los cambios se guardan solos.</p>
+  </div>
+  <div class="card">
+    <h2>Participantes</h2>
+    <label class="chk"><input type="checkbox" id="optCrews"> Incluir crews (<span id="nCrews"></span>)</label>
+    <label class="chk"><input type="checkbox" id="optDupes"> Incluir registros repetidos (<span id="nDupes"></span>)</label>
+    <textarea id="list" spellcheck="false" aria-label="Lista de participantes, uno por línea"></textarea>
+    <div class="row"><button class="btn pri" id="apply">Aplicar lista</button></div>
+    <p class="note">Un nombre por línea. Puedes borrar o agregar y darle a “Aplicar lista”.</p>
+  </div>
+</aside>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:10;padding:16px}
+.modal.on{display:grid}
+.win{background:linear-gradient(160deg,var(--line),var(--panel));border:3px solid var(--gold);border-radius:20px;padding:28px 20px;text-align:center;max-width:680px;width:100%;animation:pop .35s ease-out}
+.win .wlogo{width:84px;height:84px;border-radius:16px;object-fit:cover;display:block;margin:0 auto 10px;box-shadow:0 0 0 3px var(--gold)}
+.win small{color:var(--gold);font-size:18px;letter-spacing:3px;font-weight:700}
+.win b{display:block;font-size:clamp(34px,9vw,76px);margin:12px 0 20px;word-break:break-word;line-height:1.05}
+.win .row{justify-content:center}
+.win .btn{font-size:17px;padding:12px 18px}
+@media(min-width:1600px){.win{max-width:1000px}.win b{font-size:110px}.win small{font-size:26px}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.req{margin:-6px 0 18px}
+.req .pzname{display:inline-block;background:var(--gold);color:#1a1200;font-weight:800;border-radius:999px;padding:6px 16px;font-size:clamp(16px,3vw,24px)}
+.req p{margin:12px 0 6px;color:var(--mut);font-size:clamp(14px,2.4vw,20px)}
+.req ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.req li{background:#fff1;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:800;font-size:clamp(16px,3vw,28px)}
+@media(min-width:1600px){.req li{font-size:34px}.req p{font-size:24px}.req .pzname{font-size:30px}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:11}
+</style>
+<div class="modal" id="modal">
+  <div class="win">
+    <img class="wlogo" src="/rifa/assets/logo.jpg" alt="" onerror="this.remove()">
+    <small>🎉 GANADOR 🎉</small>
+    <b id="winName"></b>
+    <div class="req" id="winReq"></div>
+    <div class="row"><button class="btn pri" id="again">Girar otra vez</button><button class="btn" id="close">Cerrar</button></div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+const ALL=["Mito", "KirboBless", "Cszr", "Eddward", "QuizMagik", "SkibidiSixSevenaldoPapoi", "Moka", "Uuak", "Pancho Nopales", "Ponga_la_Crazy", "Fercho.", "LittN! ඞ", "Aldrich", "ShyRobyS", "Sisqui", "Chag", "MKBigBoss", "El100tifiko", "Lynx", "ChronoSB", "D5", "Catorce", "Emil", "Cheafffy", "Lalo", "KNolito", "Urik7u7", "Genialo", "RigbyTP", "Chipz Fuego", "El Gran Soldador", "Unber", "Rio", "Davo", "Paul Beas", "Tambor", "Mr. Bruh ඞ", "PeluZa", "El Tio Gamyi", "lDark", "Zavala06", "T0nny", "Toto", "Xidny", "Penelope", "Lil Mr Raul ඞ", "Pioj12", "beatZR5", "Kury", "Espi", "Miquella", "Living", "Xan Darei", "hiroshi", "Milo Scorpius", "DiegoMaquinito", "Mauhvenom", "memoriaFGC", "KIM_APB", "Estoro", "Cisar", "Noro", "Bonnyboy", "Chazz", "BananinMcMx", "Leaf", "El Yemme", "LaBocchi", "Chiraxar", "Gussy", "Pedro_4849", "YORKY!", "Chupetin", "ItsJustAlexy", "Kendrick Hood", "Theleaderbro", "W0nder", "LAB", "Jacomorfo", "Rojas", "Geduv", "DOL", "oniura", "Jeffz", "LordWatts", "Darklitz", "Major Tom", "Jeslito34", "Sir master", "Delirium", "Camacho", "Alfonsito", "FinixOj", "Tlaca", "Y0SHIK1LL3R", "Ulut", "Saco", "Dr.Eddy", "Mena.", "Hurajima", "o-S", "CK", "Charlos", "P4J", "Zurdo", "Deadvone", "NoirAvatar", "AxL-", "Amara λ", "AlexGoku", "Cardy", "~Behse", "Shua", "Uriel Velorio", "Vicaron", "Katakuri", "Res6tSam", "Zword", "Bernie", "ZEUS", "Glez", "cu4dr0", "DragoCario", "Chimemax", "Soy_Tatan", "NIKong", "Blade", "yandelo", "Umad", "MkLeo", "Chisaaaa", "SBGera", "SavioR", "Suju", "Ang", "RTG", "JaSK", "FuerzaDON", "Alice", "OkutaKami", "Peeck", "Poncho", "NoraNeko", "Donovan", "Whitie-Wolf", "BlackAce", "Blues", "iDarkbay", "Fofinho", "dasifu", "obleas", "Picol", "TeLLme", "Whisky", "Lucis", "Yeits", "Mercurio", "Wasavi94", "Tinky Winky", "Lubra", "Alguien efete 5", "Dokja", "Dany", "XKiX", "eku", "Pain", "YaiLen", "Laa Laa", "Dipsy", "PitoBoy", "Sparky", "Rojo", "Special_K", "MKBIGSHOT!", "SitronelaPower", "Alexito", "Chivo", "MatZuGo", "V3lkx", "Rogue !", "Duplex", "Megu!", "MKLaw", "Blaze", "DragKitty", "pool", "D'RANGØ", "Osva", "CORE.", "Jalisco Esports (Crew)", "Outlaws (Crew)", "Outlaws Academy (Crew)", "C.U.M. (Crew)", "MC", "Javx", "Samazure", "WaKa", "AlanDiss", "JMODSHOOTING", "Quecho Z", "Digolasplas67", "Adicto a los trans", "Abrsgam249", "Yoshibran", "Alaneitor", "Jesu5", "Georgieboy", "KEVSEXO", "Franja", "Mibs", "Bedgar", "Arkveld", "Red", "Junfez", "Murder", "Redemption W (Crew)", "Aioria", "Iñaqui", "ECO", "Quintero", "ThaHarris", "CHARLIE*", "Fallen", "GutNun", "Jackø", "K-OTS テア", "convex", "Liadz", "MrDino023", "Br1", "GoJ0", "T.B.I. (Crew)", "Deg0", "CARLO", "PlayerM", "Gio(n.n)/", "EPH (Crew)", "Liga Jamon (Crew)", "Elpandaph", "Gio(n.n)/", "Br1", "Aikx", "ghostmin", "Fortune Ferret (Crew)", "mxcube", "leza", "iemika", "MXCube", "guancarlos12", "Templario", "High Heeckler", "Eshau_h", "Perkin", "EIOGAMER", "Dantekller", "heyTookus", "A.S.P.C. (Crew)", "SantiagoXT", "Waka-Waka", "THERAVENpp", "Sirenoman", "Churros", "Stan", "Carlitos", "DuaKan Lipa", "Panchoman", "Splayer3046", "Dancing", "NeZonso", "LeSou", "Xavo", "SPIKE", "Amanda", "Evelyn", "Dalia"];
+const KEY='rifa-posada-2026-v2';
+const $=id=>document.getElementById(id);
+const isCrew=n=>/\(crew\)\s*$/i.test(n);
+const COLORS=['#c8202a','#c98a0c','#188a43','#4433b8','#d0541b','#7a2ea0','#0f8f8a','#1e6fc2'];
+let pool=[],winners=[],rot=0,spinning=false;
+// Premios y redes (aparte de la lógica del sorteo)
+const PRIZES={gen:'🎁 Premio general',patin:'🛴 Patín eléctrico Stylos'};
+const RKEY='rifa-posada-2026-redes';
+const RED_DEF={gen:'@jesportsgaming, La Perla, XZEAL',patin:'@jesportsgaming, La Perla, Stylos Tech'};
+let prize='gen',prizes=[];
+function loadRedes(){let r={};try{r=JSON.parse(localStorage.getItem(RKEY))||{}}catch(e){}$('redGen').value=r.gen??RED_DEF.gen;$('redPatin').value=r.patin??RED_DEF.patin;if(Array.isArray(r.prizes))prizes=r.prizes}
+function saveRedes(){try{localStorage.setItem(RKEY,JSON.stringify({gen:$('redGen').value,patin:$('redPatin').value,prizes}))}catch(e){}}
+function redesDe(p){return $(p==='patin'?'redPatin':'redGen').value.split(',').map(s=>s.trim()).filter(Boolean)}
+function winLabel(i){const p=prizes[i];return p==='patin'?' 🛴 Patín':''}
+
+function baseList(){
+  const crews=$('optCrews').checked,dupes=$('optDupes').checked,seen=new Set(),out=[];
+  for(const n of ALL){
+    if(!crews&&isCrew(n))continue;
+    const k=n.toLowerCase();
+    if(!dupes&&seen.has(k))continue;
+    seen.add(k);out.push(n);
+  }
+  return out;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pool,winners,c:$('optCrews').checked,d:$('optDupes').checked}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.pool)){pool=s.pool;winners=s.winners||[];$('optCrews').checked=!!s.c;$('optDupes').checked=!!s.d;return true}}catch(e){}return false}
+
+function draw(){
+  const c=$('wheel'),x=c.getContext('2d'),R=c.width/2,n=pool.length;
+  x.clearRect(0,0,c.width,c.height);
+  if(!n){x.fillStyle='#3b2d78';x.beginPath();x.arc(R,R,R,0,7);x.fill();return}
+  const a=2*Math.PI/n;
+  for(let i=0;i<n;i++){
+    x.beginPath();x.moveTo(R,R);x.arc(R,R,R,i*a,(i+1)*a);x.closePath();
+    let ci=i%COLORS.length;if(i===n-1&&ci===0&&n>1)ci=3;
+    x.fillStyle=COLORS[ci];x.fill();
+    if(n<=80){x.strokeStyle='#0004';x.lineWidth=2;x.stroke()}
+  }
+  const fs=Math.max(9,Math.min(46,a*R*0.62));
+  x.font='700 '+fs+'px system-ui,sans-serif';x.textAlign='right';x.textBaseline='middle';x.fillStyle='#fff';
+  x.shadowColor='#000b';x.shadowBlur=3;
+  const maxW=R*0.6;
+  for(let i=0;i<n;i++){
+    x.save();x.translate(R,R);x.rotate((i+.5)*a);
+    let t=pool[i];while(t.length>3&&x.measureText(t).width>maxW)t=t.slice(0,-2)+'…';
+    x.fillText(t,R-16,0);x.restore();
+  }
+  x.shadowBlur=0;
+}
+function indexAt(r){const n=pool.length,a=360/n;let ang=((-90-r)%360+360)%360;return Math.min(n-1,Math.floor(ang/a))}
+function render(){
+  $('count').textContent=pool.length;
+  $('list').value=pool.join('\n');
+  $('nCrews').textContent=ALL.filter(isCrew).length;
+  $('nDupes').textContent=ALL.length-new Set(ALL.map(n=>n.toLowerCase())).size;
+  const w=$('winners');w.innerHTML='';
+  if(!winners.length){const p=document.createElement('p');p.className='empty';p.textContent='Todavía no hay ganadores.';w.appendChild(p)}
+  winners.forEach((n,i)=>addWinLi(w,n,i));
+  draw();$('wheel').style.transform='rotate('+rot+'deg)';
+}
+
+let actx;
+function tick(){if(!$('optSound').checked)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=900;o.type='square';g.gain.value=.04;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.02)}catch(e){}}
+function fanfare(){if(!$('optSound').checked||!actx)return;try{[523,659,784,1047].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+i*.12);o.stop(actx.currentTime+i*.12+.25)})}catch(e){}}
+function rnd(){const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]/4294967296}
+
+function spin(){
+  if(spinning)return;
+  if(!pool.length){$('ticker').textContent='No hay participantes';return}
+  $('modal').classList.remove('on');
+  spinning=true;$('spin').disabled=true;
+  const n=pool.length,a=360/n,w=Math.floor(rnd()*n);
+  const theta=(w+.15+rnd()*.7)*a;
+  let target=((-90-theta)%360+360)%360;
+  const cur=((rot%360)+360)%360;
+  const delta=((target-cur)+360)%360+360*7;
+  const from=rot,dur=matchMedia('(prefers-reduced-motion:reduce)').matches?600:7000,t0=performance.now();
+  let last=-1;
+  (function frame(t){
+    const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);
+    rot=from+delta*e;
+    $('wheel').style.transform='rotate('+rot+'deg)';
+    const i=indexAt(rot);
+    if(i!==last){last=i;$('ticker').textContent=pool[i];tick()}
+    if(p<1)requestAnimationFrame(frame);else done(w);
+  })(t0);
+}
+function done(w){
+  const name=pool[w];
+  $('ticker').textContent='🏆 '+name;
+  winners.push(name);prizes[winners.length-1]=prize;saveRedes();showReq(prize);
+  $('winName').textContent=name;$('modal').classList.add('on');
+  fanfare();confetti();
+  if($('optRemove').checked){pool.splice(w,1)}
+  spinning=false;$('spin').disabled=false;
+  save();
+  if($('optRemove').checked){pending=true}else render();
+  renderWinnersOnly();
+}
+let pending=false;
+function addWinLi(w,n,i){const li=document.createElement('li');li.textContent=n;const t=winLabel(i);if(t){const e=document.createElement('em');e.textContent=t;li.appendChild(e)}w.appendChild(li)}
+function renderWinnersOnly(){const w=$('winners');w.innerHTML='';winners.forEach((n,i)=>addWinLi(w,n,i))}
+function showReq(p){const box=$('winReq');box.innerHTML='';const tag=document.createElement('span');tag.className='pzname';tag.textContent=PRIZES[p];box.appendChild(tag);
+  const rs=redesDe(p);if(rs.length){const q=document.createElement('p');q.textContent='Para reclamarlo debe seguir en Instagram a:';box.appendChild(q);const ul=document.createElement('ul');rs.forEach(h=>{const li=document.createElement('li');li.textContent=h;ul.appendChild(li)});box.appendChild(ul)}}
+function flush(){if(pending){pending=false;rot=0;render()}}
+
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:3+Math.random()*5,s:5+Math.random()*7,c:COLORS[Math.random()*COLORS.length|0],r:Math.random()*6,d:(Math.random()-.5)*3}));
+  const t0=performance.now();
+  (function f(t){x.clearRect(0,0,c.width,c.height);
+    for(const p of ps){p.y+=p.v;p.x+=p.d;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()}
+    if(t-t0<3500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0);
+}
+
+$('spin').onclick=()=>{flush();spin()};
+$('again').onclick=()=>{$('modal').classList.remove('on');flush();spin()};
+$('close').onclick=()=>{$('modal').classList.remove('on');flush()};
+$('apply').onclick=()=>{if(spinning)return;pending=false;pool=$('list').value.split('\n').map(s=>s.trim()).filter(Boolean);rot=0;save();render()};
+function rebuild(){if(spinning)return;pending=false;const won=new Set($('optRemove').checked?winners:[]);pool=baseList().filter(n=>!won.has(n));rot=0;save();render()}
+$('optCrews').onchange=rebuild;$('optDupes').onchange=rebuild;
+let armed=false;
+$('reset').onclick=()=>{if(spinning)return;const b=$('reset');if(!armed){armed=true;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{armed=false;b.textContent='Reiniciar rifa'},3000);return}
+  armed=false;b.textContent='Reiniciar rifa';winners=[];prizes=[];saveRedes();pending=false;pool=baseList();rot=0;$('ticker').textContent='¡Dale a GIRAR!';save();render()};
+$('copyW').onclick=()=>{const b=$('copyW');navigator.clipboard.writeText(winners.map((n,i)=>(i+1)+'. '+n+(prizes[i]==='patin'?' (Patín eléctrico Stylos)':'')).join('\n')).then(()=>{b.textContent='¡Copiado!'},()=>{b.textContent='No se pudo copiar'}).finally(()=>setTimeout(()=>b.textContent='Copiar ganadores',1500))};
+
+document.querySelectorAll('.pz').forEach(b=>b.onclick=()=>{if(spinning)return;prize=b.dataset.p;document.querySelectorAll('.pz').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('redGen').oninput=saveRedes;$('redPatin').oninput=saveRedes;
+loadRedes();
+if(!load())pool=baseList();
+render();
+</script>
+</body>
+</html>
