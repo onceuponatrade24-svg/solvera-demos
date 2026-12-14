@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 const TTL = String(60 * 60 * 48);
 const SALA = /^[A-Z0-9]{6}$/;
+const PREMIOS = ["gen", "patin", "maruchan"];
 
 function redis() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -70,7 +71,7 @@ export async function POST(req: Request) {
   if (!redis()) return json({ ok: false, error: "Sin base compartida." }, 503);
   try {
     if (b.accion === "girar" || b.accion === "cerrar" || b.accion === "reiniciar") {
-      const premio = b.premio === "patin" ? "patin" : "gen";
+      const premio = PREMIOS.includes(String(b.premio)) ? String(b.premio) : "gen";
       const cmd = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, accion: b.accion, premio };
       await comando(["SET", `rifa:cmd:${sala}`, JSON.stringify(cmd), "EX", TTL]);
       return json({ ok: true, cmd });
@@ -80,13 +81,13 @@ export async function POST(req: Request) {
       const estado = {
         girando: !!e.girando,
         ganador: String(e.ganador ?? "").slice(0, 80),
-        premio: e.premio === "patin" ? "patin" : "gen",
+        premio: PREMIOS.includes(String(e.premio)) ? String(e.premio) : "gen",
         quedan: Number(e.quedan) || 0,
         ganadores: Number(e.ganadores) || 0,
         lista: (Array.isArray(e.lista) ? e.lista : []).slice(-15).map((x: { n?: unknown; p?: unknown; i?: unknown }) => ({
           i: Number(x?.i) || 0,
           n: String(x?.n ?? "").slice(0, 80),
-          p: x?.p === "patin" ? "patin" : "gen",
+          p: PREMIOS.includes(String(x?.p)) ? String(x?.p) : "gen",
         })),
         t: Date.now(),
       };

@@ -22,6 +22,7 @@ label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
 .btn{background:var(--line);padding:10px 14px;font-weight:700}
 .pz{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pz button{background:var(--bg);border:2px solid var(--line);padding:14px 8px;font-weight:800;font-size:16px}
+.pz .ancho{grid-column:1/-1}
 .pz button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1200}
 #girar{width:min(72vw,300px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#0007,#0007),url(/rifa/assets/logo.jpg) center/cover,var(--pink);box-shadow:0 0 0 8px #fff,0 10px 30px #000a;font-size:40px;font-weight:900;text-shadow:0 2px 8px #000;margin:10px 0}
 #girar:disabled{opacity:.55}
@@ -49,7 +50,7 @@ label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
 
 <div class="card">
   <label>Premio de este giro</label>
-  <div class="pz"><button data-p="gen" aria-pressed="true">🎁 Premio general</button><button data-p="patin" aria-pressed="false">🛴 Patín Stylos</button></div>
+  <div class="pz"><button data-p="gen" aria-pressed="true">🎁 Premio general</button><button data-p="patin" aria-pressed="false">🛴 Patín Stylos</button><button data-p="maruchan" aria-pressed="false" class="ancho">🍜 Premio Maruchan</button></div>
 </div>
 
 <button id="girar" disabled>GIRAR</button>
@@ -67,14 +68,15 @@ label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
 const $=id=>document.getElementById(id);
 const KEY='rifa-posada-2026-control';
 let sala='',premio='gen',timer=null,est=null,esperando=false;
-const PZ={gen:'🎁 PREMIO GENERAL',patin:'🛴 PATÍN ELÉCTRICO STYLOS'};
+const PZ={gen:'🎁 PREMIO GENERAL',patin:'🛴 PATÍN ELÉCTRICO STYLOS',maruchan:'🍜 PREMIO MARUCHAN'};
+const TAGS={patin:[' 🛴 Patín',' (Patín eléctrico Stylos)'],maruchan:[' 🍜 Maruchan',' (Premio Maruchan)']};
 document.querySelectorAll('.pz button').forEach(b=>b.onclick=()=>{premio=b.dataset.p;document.querySelectorAll('.pz button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 function pintar(){
   const on=!!sala&&!!est;
   $('girar').disabled=!on||est.girando||esperando;$('cerrar').disabled=!on;$('reiniciar').disabled=!on||est.girando||esperando;
   const ol=$('lista');ol.innerHTML='';const L=(est&&est.lista)||[];
   if(!L.length){const li=document.createElement('li');li.className='vacio';li.textContent='Todavía no hay ganadores.';ol.appendChild(li)}
-  L.forEach(x=>{const li=document.createElement('li');li.value=x.i;li.textContent=x.n;if(x.p==='patin'){const e=document.createElement('em');e.textContent=' 🛴 Patín';li.appendChild(e)}ol.appendChild(li)});
+  L.forEach(x=>{const li=document.createElement('li');li.value=x.i;li.textContent=x.n;if(TAGS[x.p]){const e=document.createElement('em');e.textContent=TAGS[x.p][0];li.appendChild(e)}ol.appendChild(li)});
   if(est&&!est.ganadores)$('win').hidden=true;
   if(!sala)return;
   if(!est){$('st').textContent='Conectando… revisa que la computadora tenga el control activado.';return}
@@ -103,7 +105,7 @@ $('cerrar').onclick=()=>mandar('cerrar');
 let armado=false;
 $('reiniciar').onclick=async()=>{const b=$('reiniciar');if(!armado){armado=true;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{armado=false;b.textContent='Reiniciar rifa'},3000);return}
   armado=false;b.textContent='Reiniciar rifa';if(await mandar('reiniciar')){$('win').hidden=true;$('st').textContent='🔄 Reiniciando la rifa…'}};
-$('copiar').onclick=()=>{const b=$('copiar'),L=(est&&est.lista)||[];navigator.clipboard.writeText(L.map(x=>x.i+'. '+x.n+(x.p==='patin'?' (Patín eléctrico Stylos)':'')).join('\n')).then(()=>{b.textContent='¡Copiado!'},()=>{b.textContent='No se pudo copiar'}).finally(()=>setTimeout(()=>b.textContent='Copiar ganadores',1500))};
+$('copiar').onclick=()=>{const b=$('copiar'),L=(est&&est.lista)||[];navigator.clipboard.writeText(L.map(x=>x.i+'. '+x.n+((TAGS[x.p]||[])[1]||'')).join('\n')).then(()=>{b.textContent='¡Copiado!'},()=>{b.textContent='No se pudo copiar'}).finally(()=>setTimeout(()=>b.textContent='Copiar ganadores',1500))};
 const q=new URLSearchParams(location.search).get('sala')||localStorage.getItem(KEY)||'';
 if(q){$('sala').value=q.toUpperCase();$('conectar').click()}
 </script>
