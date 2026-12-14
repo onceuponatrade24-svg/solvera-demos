@@ -30,6 +30,12 @@ label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
 .win{text-align:center}
 .win small{color:var(--gold);font-weight:800;letter-spacing:2px}
 .win b{display:block;font-size:30px;margin:4px 0;word-break:break-word}
+#lista{margin:0;padding-left:30px;font-size:18px;font-weight:700}
+#lista li{padding:3px 0}
+#lista em{font-style:normal;color:var(--gold);font-size:.8em}
+#lista .vacio{list-style:none;margin-left:-30px;color:var(--mut);font-weight:400;font-size:14px}
+.row{display:flex;gap:8px;margin-top:10px}.row .btn{flex:1}
+.rojo{background:#7a1d22}
 </style>
 </head>
 <body>
@@ -51,6 +57,12 @@ label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
 
 <div class="card win" id="win" hidden><small id="winPz"></small><b id="winName"></b><span class="st" id="quedan"></span></div>
 
+<div class="card">
+  <label>🏆 Ganadores (últimos 15)</label>
+  <ol id="lista"></ol>
+  <div class="row"><button class="btn" id="copiar">Copiar ganadores</button><button class="btn rojo" id="reiniciar" disabled>Reiniciar rifa</button></div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
 const KEY='rifa-posada-2026-control';
@@ -59,7 +71,11 @@ const PZ={gen:'🎁 PREMIO GENERAL',patin:'🛴 PATÍN ELÉCTRICO STYLOS'};
 document.querySelectorAll('.pz button').forEach(b=>b.onclick=()=>{premio=b.dataset.p;document.querySelectorAll('.pz button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 function pintar(){
   const on=!!sala&&!!est;
-  $('girar').disabled=!on||est.girando||esperando;$('cerrar').disabled=!on;
+  $('girar').disabled=!on||est.girando||esperando;$('cerrar').disabled=!on;$('reiniciar').disabled=!on||est.girando||esperando;
+  const ol=$('lista');ol.innerHTML='';const L=(est&&est.lista)||[];
+  if(!L.length){const li=document.createElement('li');li.className='vacio';li.textContent='Todavía no hay ganadores.';ol.appendChild(li)}
+  L.forEach(x=>{const li=document.createElement('li');li.value=x.i;li.textContent=x.n;if(x.p==='patin'){const e=document.createElement('em');e.textContent=' 🛴 Patín';li.appendChild(e)}ol.appendChild(li)});
+  if(est&&!est.ganadores)$('win').hidden=true;
   if(!sala)return;
   if(!est){$('st').textContent='Conectando… revisa que la computadora tenga el control activado.';return}
   if(est.girando||esperando){$('st').textContent='🎡 Girando en la pantalla…';$('girar').textContent='…'}
@@ -84,6 +100,10 @@ $('conectar').onclick=()=>{const v=$('sala').value.trim().toUpperCase();if(!/^[A
 $('sala').onkeydown=e=>{if(e.key==='Enter')$('conectar').click()};
 $('girar').onclick=async()=>{if($('girar').disabled)return;esperando=Date.now();$('win').hidden=true;pintar();await mandar('girar')};
 $('cerrar').onclick=()=>mandar('cerrar');
+let armado=false;
+$('reiniciar').onclick=async()=>{const b=$('reiniciar');if(!armado){armado=true;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{armado=false;b.textContent='Reiniciar rifa'},3000);return}
+  armado=false;b.textContent='Reiniciar rifa';if(await mandar('reiniciar')){$('win').hidden=true;$('st').textContent='🔄 Reiniciando la rifa…'}};
+$('copiar').onclick=()=>{const b=$('copiar'),L=(est&&est.lista)||[];navigator.clipboard.writeText(L.map(x=>x.i+'. '+x.n+(x.p==='patin'?' (Patín eléctrico Stylos)':'')).join('\n')).then(()=>{b.textContent='¡Copiado!'},()=>{b.textContent='No se pudo copiar'}).finally(()=>setTimeout(()=>b.textContent='Copiar ganadores',1500))};
 const q=new URLSearchParams(location.search).get('sala')||localStorage.getItem(KEY)||'';
 if(q){$('sala').value=q.toUpperCase();$('conectar').click()}
 </script>

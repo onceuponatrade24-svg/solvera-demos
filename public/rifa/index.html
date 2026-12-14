@@ -251,7 +251,7 @@ function done(w){
   save();
   if($('optRemove').checked){pending=true}else render();
   renderWinnersOnly();
-  rcSend({girando:false,ganador:name,premio:prize,quedan:pool.length,ganadores:winners.length});
+  rcSend(rcEstado({ganador:name}));
 }
 let pending=false;
 function addWinLi(w,n,i){const li=document.createElement('li');li.textContent=n;const t=winLabel(i);if(t){const e=document.createElement('em');e.textContent=t;li.appendChild(e)}w.appendChild(li)}
@@ -278,7 +278,8 @@ function rebuild(){if(spinning)return;pending=false;const won=new Set($('optRemo
 $('optCrews').onchange=rebuild;$('optDupes').onchange=rebuild;
 let armed=false;
 $('reset').onclick=()=>{if(spinning)return;const b=$('reset');if(!armed){armed=true;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{armed=false;b.textContent='Reiniciar rifa'},3000);return}
-  armed=false;b.textContent='Reiniciar rifa';winners=[];prizes=[];saveRedes();pending=false;pool=baseList();rot=0;$('ticker').textContent='¡Dale a GIRAR!';save();render()};
+  armed=false;b.textContent='Reiniciar rifa';doReset()};
+function doReset(){winners=[];prizes=[];saveRedes();pending=false;pool=baseList();rot=0;$('ticker').textContent='¡Dale a GIRAR!';save();render()}
 $('copyW').onclick=()=>{const b=$('copyW');navigator.clipboard.writeText(winners.map((n,i)=>(i+1)+'. '+n+(prizes[i]==='patin'?' (Patín eléctrico Stylos)':'')).join('\n')).then(()=>{b.textContent='¡Copiado!'},()=>{b.textContent='No se pudo copiar'}).finally(()=>setTimeout(()=>b.textContent='Copiar ganadores',1500))};
 
 document.querySelectorAll('.pz').forEach(b=>b.onclick=()=>{if(spinning)return;prize=b.dataset.p;document.querySelectorAll('.pz').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -287,18 +288,20 @@ loadRedes();
 // Control remoto: el celular manda órdenes por /api/rifa y esta pantalla las ejecuta
 const RCKEY='rifa-posada-2026-sala';
 let sala=null,lastCmd=null,rcTimer=null,rcFails=0;
+function rcEstado(extra){return Object.assign({girando:false,premio:prize,quedan:pool.length,ganadores:winners.length,lista:winners.map((n,i)=>({i:i+1,n,p:prizes[i]||'gen'})).slice(-15)},extra||{})}
 function rcSend(estado){if(!sala)return;fetch('/api/rifa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sala,accion:'estado',estado})}).catch(()=>{})}
 function setPrize(p){prize=p==='patin'?'patin':'gen';document.querySelectorAll('.pz').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===prize))}
 async function rcPoll(){if(!sala)return;try{const r=await fetch('/api/rifa?sala='+sala,{cache:'no-store'});const d=await r.json();if(!d.ok)throw 0;rcFails=0;
     const c=d.cmd;if(lastCmd===null){lastCmd=c?c.id:'';localStorage.setItem(RCKEY,JSON.stringify({sala,lastCmd}))}
     else if(c&&c.id!==lastCmd){lastCmd=c.id;localStorage.setItem(RCKEY,JSON.stringify({sala,lastCmd}));
-      {if(c.accion==='girar'&&!spinning){setPrize(c.premio);$('modal').classList.remove('on');flush();rcSend({girando:true,premio:prize,quedan:pool.length,ganadores:winners.length});spin()}
-        else if(c.accion==='cerrar'){$('modal').classList.remove('on');flush();rcSend({girando:false,premio:prize,quedan:pool.length,ganadores:winners.length})}}}
+      {if(c.accion==='girar'&&!spinning){setPrize(c.premio);$('modal').classList.remove('on');flush();rcSend(rcEstado({girando:true}));spin()}
+        else if(c.accion==='cerrar'){$('modal').classList.remove('on');flush();rcSend(rcEstado())}
+        else if(c.accion==='reiniciar'&&!spinning){$('modal').classList.remove('on');doReset();rcSend(rcEstado())}}}
     $('rcStatus').textContent='✅ Conectado. Lista para recibir órdenes.';}
   catch(e){rcFails++;if(rcFails>2)$('rcStatus').textContent='⚠️ Sin conexión con el control. Revisa el internet.'}
   rcTimer=setTimeout(rcPoll,1200)}
 function rcStart(code,last){sala=code;lastCmd=last??null;$('rcCode').textContent=sala;$('rcUrl').textContent=location.host+'/rifa/control';$('rcOff').hidden=true;$('rcBox').hidden=false;
-  localStorage.setItem(RCKEY,JSON.stringify({sala,lastCmd}));clearTimeout(rcTimer);rcPoll();rcSend({girando:false,premio:prize,quedan:pool.length,ganadores:winners.length})}
+  localStorage.setItem(RCKEY,JSON.stringify({sala,lastCmd}));clearTimeout(rcTimer);rcPoll();rcSend(rcEstado())}
 $('rcOn').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint32Array(6);crypto.getRandomValues(u);rcStart(Array.from(u,v=>A[v%A.length]).join(''),null)};
 $('rcOffBtn').onclick=()=>{sala=null;clearTimeout(rcTimer);localStorage.removeItem(RCKEY);$('rcOff').hidden=false;$('rcBox').hidden=true};
 try{const s0=JSON.parse(localStorage.getItem(RCKEY));if(s0&&s0.sala)setTimeout(()=>rcStart(s0.sala,s0.lastCmd??null),0)}catch(e){}
