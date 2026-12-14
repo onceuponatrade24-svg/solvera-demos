@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { hayBase, leerTodos, revisarCodigo } from "@/lib/prospectos/servidor";
-import { contadores, gmailListo, guardarConfig, leerConfig, prueba, revisarRespuestas, siguiente, TOPE_TOTAL } from "@/lib/prospectos/envio";
+import { alertar, contadores, gmailListo, guardarConfig, leerConfig, prueba, revisarRespuestas, siguiente, TOPE_TOTAL } from "@/lib/prospectos/envio";
 import { armarCorreo } from "@/lib/prospectos/correo";
 import { hayGoogle } from "@/lib/santiago/google";
 
@@ -10,7 +10,7 @@ import { hayGoogle } from "@/lib/santiago/google";
  * POST { accion: "vista", id, variante }        → texto de los 4 correos (sin enviar)
  * POST { accion: "config", activo, firmaNombre, firmaPuesto, limiteNuevos }
  * POST { accion: "prueba", id, variante }       → manda los 4 correos de ejemplo a Dirección
- * POST { accion: "revisar" }                    → busca respuestas y rebotes
+ * POST { accion: "revisar" }                    → busca respuestas y rebotes; avisa a Dirección por correo si alguien contestó
  * POST { accion: "siguiente" }                  → manda UN correo (seguimiento o nuevo)
  */
 
@@ -55,8 +55,10 @@ export async function POST(req: Request) {
         await prueba(p, String(d.variante ?? "A"));
         return json({ ok: true });
       }
-      case "revisar":
-        return json({ ok: true, cambios: await revisarRespuestas() });
+      case "revisar": {
+        const cambios = await revisarRespuestas();
+        return json({ ok: true, cambios, avisados: await alertar(cambios) });
+      }
       case "siguiente":
         return json({ ok: true, ...(await siguiente()) });
       default:
