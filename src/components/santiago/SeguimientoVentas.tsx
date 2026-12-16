@@ -79,6 +79,7 @@ const NOMBRE_ORIGEN: Record<Origen | "", string> = {
   KT: "KT (Kingoftime / VENTAS EDGAR KT)",
   MDT: "Ventas vendedores MDT",
   ENT: "Tarjeta de otra persona (sin etiqueta)",
+  SOL: "Clientes de Solvera (proyectos)",
 };
 
 export function SeguimientoVentas({
@@ -414,7 +415,7 @@ export function SeguimientoVentas({
       />
       <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por origen">
         <span className="mr-1 text-[13px] font-semibold text-muted">Origen:</span>
-        {(["", "PF", "W", "KT", "MDT"] as (Origen | "")[]).map((o) => {
+        {(["", "SOL", "PF", "W", "KT", "MDT"] as (Origen | "")[]).map((o) => {
           const n = (porAnio.get(anio) ?? []).filter((r) => !o || r.origenes.includes(o)).length;
           if (o && !n) return null;
           return (
@@ -428,7 +429,7 @@ export function SeguimientoVentas({
                 filtroOrigen === o ? "border-ink bg-ink text-white" : "border-line2 bg-white text-ink"
               }`}
             >
-              {o || "Todos"} <span className={filtroOrigen === o ? "text-solar3" : "text-muted"}>{n}</span>
+              {o === "SOL" ? "SOLVERA" : o || "Todos"} <span className={filtroOrigen === o ? "text-solar3" : "text-muted"}>{n}</span>
             </button>
           );
         })}
@@ -498,9 +499,9 @@ export function SeguimientoVentas({
                     {r.origenes.filter((o) => o !== "ENT").map((o) => (
                       <span
                         key={o}
-                        className={`mr-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${o === "PF" ? "bg-peach text-solar" : "bg-[#f2f2f2] text-muted"}`}
+                        className={`mr-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${o === "SOL" ? "bg-solar text-white" : o === "PF" ? "bg-peach text-solar" : "bg-[#f2f2f2] text-muted"}`}
                       >
-                        {o}
+                        {o === "SOL" ? "SOLVERA" : o}
                       </span>
                     ))}
                     <span className="font-semibold">{numero.get(r.id)}</span>

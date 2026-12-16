@@ -5,12 +5,13 @@
  * ENTREGAS WHATSAPP = tarjetas de contacto de los grupos "Entregas"; su columna Origen
  * dice quién la mandó: PF (Sofía / Rodrigo Cortés / Pulso Fino), W (Alfredo Valencia),
  * KT (Kingoftime) o ENT (otra persona, por ejemplo el repartidor).
+ * CLIENTES SOLVERA = proyectos de Solvera (origen SOL, se ve como "SOLVERA").
  */
 
 import { PAQUETES } from "@/data/portafolio";
 import { PAGINAS_WEB, SOLUCIONES } from "@/data/soluciones";
 
-export type Origen = "W" | "KT" | "MDT" | "PF" | "ENT";
+export type Origen = "W" | "KT" | "MDT" | "PF" | "ENT" | "SOL";
 
 export type Registro = {
   id: string;
@@ -36,6 +37,7 @@ const PESTANAS: { nombre: string; origen: Origen }[] = [
   { nombre: "VENTAS EDGAR KT", origen: "KT" },
   { nombre: "VENTAS MDT", origen: "MDT" },
   { nombre: "ENTREGAS WHATSAPP", origen: "PF" },
+  { nombre: "CLIENTES SOLVERA", origen: "SOL" },
 ];
 export const ANIOS = [2025, 2026] as const;
 
@@ -99,7 +101,7 @@ export function armarRegistros(hojas: Record<string, string[][]>): Registro[] {
       if (!cliente || !anio) return;
       if (/pendiente/i.test(v(f, c.entrega))) return;
       if (!(ANIOS as readonly number[]).includes(anio)) return;
-      const o = (["W", "KT", "MDT", "PF", "ENT"] as Origen[]).find((x) => x === v(f, c.origen)) ?? origen;
+      const o = (["W", "KT", "MDT", "PF", "ENT", "SOL"] as Origen[]).find((x) => x === v(f, c.origen)) ?? origen;
       salida.push({
         id: `${origen}-${i}-${v(f, c.num)}-${cliente}`.toLowerCase().replace(/\s+/g, "-"),
         origen: o,
@@ -153,7 +155,7 @@ function sinRepetidos(lista: Registro[]): Registro[] {
     if (!ultima.ciudad) ultima.ciudad = g.find((r) => r.ciudad)?.ciudad ?? "";
     ultima.compras = g.length;
     ultima.nota = g.map((r) => r.nota).filter(Boolean).join(" · ");
-    ultima.origenes = (["PF", "W", "KT", "MDT", "ENT"] as Origen[]).filter((o) => g.some((r) => r.origen === o));
+    ultima.origenes = (["SOL", "PF", "W", "KT", "MDT", "ENT"] as Origen[]).filter((o) => g.some((r) => r.origen === o));
     for (const r of g) if (r !== ultima) quitar.add(r);
   }
   return lista.filter((r) => !quitar.has(r));
