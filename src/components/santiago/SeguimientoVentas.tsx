@@ -79,7 +79,7 @@ const NOMBRE_ORIGEN: Record<Origen | "", string> = {
   KT: "KT (Kingoftime / VENTAS EDGAR KT)",
   MDT: "Ventas vendedores MDT",
   ENT: "Tarjeta de otra persona (sin etiqueta)",
-  SOL: "Clientes de Solvera (proyectos)",
+  SOL: "Tepic (proyectos de Solvera)",
 };
 
 export function SeguimientoVentas({
@@ -429,7 +429,7 @@ export function SeguimientoVentas({
                 filtroOrigen === o ? "border-ink bg-ink text-white" : "border-line2 bg-white text-ink"
               }`}
             >
-              {o === "SOL" ? "SOLVERA" : o || "Todos"} <span className={filtroOrigen === o ? "text-solar3" : "text-muted"}>{n}</span>
+              {o === "SOL" ? "TEPIC" : o || "Todos"} <span className={filtroOrigen === o ? "text-solar3" : "text-muted"}>{n}</span>
             </button>
           );
         })}
@@ -501,7 +501,7 @@ export function SeguimientoVentas({
                         key={o}
                         className={`mr-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${o === "SOL" ? "bg-solar text-white" : o === "PF" ? "bg-peach text-solar" : "bg-[#f2f2f2] text-muted"}`}
                       >
-                        {o === "SOL" ? "SOLVERA" : o}
+                        {o === "SOL" ? "TEPIC" : o}
                       </span>
                     ))}
                     <span className="font-semibold">{numero.get(r.id)}</span>

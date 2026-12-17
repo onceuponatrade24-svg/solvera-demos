@@ -5,7 +5,7 @@
  * ENTREGAS WHATSAPP = tarjetas de contacto de los grupos "Entregas"; su columna Origen
  * dice quién la mandó: PF (Sofía / Rodrigo Cortés / Pulso Fino), W (Alfredo Valencia),
  * KT (Kingoftime) o ENT (otra persona, por ejemplo el repartidor).
- * CLIENTES SOLVERA = proyectos de Solvera (origen SOL, se ve como "SOLVERA").
+ * CLIENTES SOLVERA = proyectos de Solvera (origen SOL, se ve como "TEPIC").
  */
 
 import { PAQUETES } from "@/data/portafolio";
