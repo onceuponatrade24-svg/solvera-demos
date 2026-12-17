@@ -17,7 +17,9 @@ import {
   aplicarReinicio,
   contactado,
   reinicioLocal,
+  ordenOrigen,
   type Estatus,
+  type Nuevo,
   type Llamada,
   type Origen,
   type Registro,
@@ -72,14 +74,14 @@ async function pedir(codigo: string, metodo: "GET" | "POST", cuerpo?: unknown) {
   return { ok: r.ok && !!d?.ok, status: r.status, datos: d };
 }
 
-const NOMBRE_ORIGEN: Record<Origen | "", string> = {
+const NOMBRE_ORIGEN: Record<string, string> = {
   "": "Todos los orígenes",
   PF: "Pulso Fino",
   W: "W (Alfredo Valencia / VENTAS EDGAR WE)",
   KT: "KT (Kingoftime / VENTAS EDGAR KT)",
   MDT: "Ventas vendedores MDT",
   ENT: "Tarjeta de otra persona (sin etiqueta)",
-  SOL: "Tepic (proyectos de Solvera)",
+  TEPIC: "Tepic (proyectos de Solvera)",
 };
 
 export function SeguimientoVentas({
@@ -91,7 +93,35 @@ export function SeguimientoVentas({
   codigo: string;
   salir: () => void;
 }) {
-  const registros = useMemo(() => armarRegistros(hojas), [hojas]);
+  const [nuevos, setNuevos] = useState<Nuevo[]>([]);
+  const cargarNuevos = useCallback(async () => {
+    try {
+      const r = await fetch("/api/santiago/nuevos", { headers: { "x-codigo": codigo }, cache: "no-store" });
+      const d = await r.json().catch(() => null);
+      if (r.ok && Array.isArray(d?.nuevos)) setNuevos(d.nuevos);
+    } catch {}
+  }, [codigo]);
+  useEffect(() => {
+    cargarNuevos();
+    const t = setInterval(cargarNuevos, 60_000);
+    return () => clearInterval(t);
+  }, [cargarNuevos]);
+  const [agregando, setAgregando] = useState(false);
+  const registros = useMemo(() => armarRegistros(hojas, nuevos), [hojas, nuevos]);
+  const anios = useMemo(
+    () => [...new Set<number>([...ANIOS, ...registros.map((r) => r.anio)])].sort((a, b) => a - b),
+    [registros],
+  );
+  const vinetas = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of registros) for (const o of r.origenes) if (o !== "ENT") m.set(o, (m.get(o) ?? 0) + 1);
+    return [...m.keys()].sort((a, b) => ordenOrigen(a) - ordenOrigen(b) || a.localeCompare(b, "es"));
+  }, [registros]);
+  const quitarNuevo = async (id: string) => {
+    const r = await fetch(`/api/santiago/nuevos?id=${encodeURIComponent(id)}`, { method: "DELETE", headers: { "x-codigo": codigo } }).catch(() => null);
+    if (r?.ok) setNuevos((l) => l.filter((n) => n.id !== id));
+    else setErrorRed("No se pudo quitar. Revisa tu internet e intenta otra vez.");
+  };
   const [anio, setAnio] = useState<number>(2026);
   const [soloVarias, setSoloVarias] = useState(false);
   const [filtroOrigen, setFiltroOrigen] = useState<Origen | "">("");
@@ -279,10 +309,10 @@ export function SeguimientoVentas({
 
   const porAnio = useMemo(() => {
     const m = new Map<number, Registro[]>();
-    for (const a of ANIOS) m.set(a, []);
+    for (const a of anios) m.set(a, []);
     for (const r of registros) m.get(r.anio)?.push(r);
     return m;
-  }, [registros]);
+  }, [registros, anios]);
 
   const filas = useMemo(() => {
     const q = sinAcentos(busca.trim());
@@ -377,7 +407,7 @@ export function SeguimientoVentas({
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <div className="inline-flex rounded-full border border-line2 bg-white p-1" role="tablist" aria-label="Año">
-          {ANIOS.map((a) => (
+          {anios.map((a) => (
             <button
               key={a}
               role="tab"
@@ -405,6 +435,30 @@ export function SeguimientoVentas({
         guardar={guardarAhora}
       />
 
+      <button
+        type="button"
+        onClick={() => setAgregando(true)}
+        className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-solar px-5 text-[15px] font-bold text-white sm:w-auto"
+      >
+        ＋ Agregar seguimiento
+      </button>
+      {agregando && (
+        <VentanaNuevo
+          codigo={codigo}
+          vinetas={vinetas}
+          ciudades={[...new Set(registros.map((r) => r.ciudad).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"))}
+          cerrar={() => setAgregando(false)}
+          listo={(n) => {
+            setNuevos((l) => [...l.filter((x) => x.id !== n.id), n]);
+            setAnio(+n.fecha.slice(0, 4));
+            setFiltroOrigen("");
+            setFiltroCiudad("");
+            setFiltroContacto("");
+            setBusca(n.cliente);
+          }}
+        />
+      )}
+
       <input
         type="search"
         value={busca}
@@ -415,7 +469,7 @@ export function SeguimientoVentas({
       />
       <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por origen">
         <span className="mr-1 text-[13px] font-semibold text-muted">Origen:</span>
-        {(["", "SOL", "PF", "W", "KT", "MDT"] as (Origen | "")[]).map((o) => {
+        {(["", ...vinetas] as (Origen | "")[]).map((o) => {
           const n = (porAnio.get(anio) ?? []).filter((r) => !o || r.origenes.includes(o)).length;
           if (o && !n) return null;
           return (
@@ -424,12 +478,12 @@ export function SeguimientoVentas({
               type="button"
               onClick={() => setFiltroOrigen(o)}
               aria-pressed={filtroOrigen === o}
-              title={NOMBRE_ORIGEN[o]}
+              title={NOMBRE_ORIGEN[o] ?? `Viñeta ${o}`}
               className={`rounded-full border px-3 py-1.5 text-[13px] font-bold ${
                 filtroOrigen === o ? "border-ink bg-ink text-white" : "border-line2 bg-white text-ink"
               }`}
             >
-              {o === "SOL" ? "TEPIC" : o || "Todos"} <span className={filtroOrigen === o ? "text-solar3" : "text-muted"}>{n}</span>
+              {o || "Todos"} <span className={filtroOrigen === o ? "text-solar3" : "text-muted"}>{n}</span>
             </button>
           );
         })}
@@ -499,16 +553,19 @@ export function SeguimientoVentas({
                     {r.origenes.filter((o) => o !== "ENT").map((o) => (
                       <span
                         key={o}
-                        className={`mr-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${o === "SOL" ? "bg-solar text-white" : o === "PF" ? "bg-peach text-solar" : "bg-[#f2f2f2] text-muted"}`}
+                        className={`mr-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${o === "PF" ? "bg-peach text-solar" : ordenOrigen(o) ? "bg-[#f2f2f2] text-muted" : "bg-solar text-white"}`}
                       >
-                        {o === "SOL" ? "TEPIC" : o}
+                        {o}
                       </span>
                     ))}
                     <span className="font-semibold">{numero.get(r.id)}</span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-muted">{fechaCorta(r.fechaContacto) || "—"}</td>
                   <td className="px-3 py-2.5 text-muted">{r.medio}</td>
-                  <td className="px-3 py-2.5 font-semibold">{r.cliente}</td>
+                  <td className="px-3 py-2.5 font-semibold">
+                    {r.cliente}
+                    {r.agregado && <QuitarNuevo quitar={() => quitarNuevo(r.id)} />}
+                  </td>
                   <td className="whitespace-nowrap px-3 py-2.5">
                     {r.celular ? (
                       <a href={waUrl(r.celular)} target="_blank" rel="noopener" className="text-ok underline-offset-2 hover:underline">
@@ -882,6 +939,158 @@ function VentanaMeet({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** "Quitar" con confirmación en la misma fila (sin ventanas del navegador). */
+function QuitarNuevo({ quitar }: { quitar: () => void }) {
+  const [seguro, setSeguro] = useState(false);
+  return (
+    <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold">
+      <span className="rounded-full bg-peach px-1.5 py-0.5 text-solar">Agregado</span>
+      {seguro ? (
+        <>
+          <button type="button" onClick={quitar} className="text-bad underline">
+            Sí, quitar
+          </button>
+          <button type="button" onClick={() => setSeguro(false)} className="text-muted underline">
+            No
+          </button>
+        </>
+      ) : (
+        <button type="button" onClick={() => setSeguro(true)} className="text-muted underline">
+          Quitar
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** Ventana para que Santiago agregue un seguimiento nuevo con la viñeta que quiera. */
+function VentanaNuevo({
+  codigo,
+  vinetas,
+  ciudades,
+  cerrar,
+  listo,
+}: {
+  codigo: string;
+  vinetas: string[];
+  ciudades: string[];
+  cerrar: () => void;
+  listo: (n: Nuevo) => void;
+}) {
+  const [cliente, setCliente] = useState("");
+  const [celular, setCelular] = useState("");
+  const [ciudad, setCiudad] = useState("");
+  const [vineta, setVineta] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && cerrar();
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [cerrar]);
+
+  const agregar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cliente.trim()) return setMsg("Escribe el nombre.");
+    if (!vineta.trim()) return setMsg("Escribe o elige la viñeta.");
+    setEnviando(true);
+    setMsg("");
+    try {
+      const r = await fetch("/api/santiago/nuevos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-codigo": codigo },
+        body: JSON.stringify({ cliente, celular, ciudad, vineta }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d?.nuevo) throw new Error(d?.error || "No se pudo agregar.");
+      listo(d.nuevo);
+      cerrar();
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : "No se pudo agregar.");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const campo = "rounded-xl border border-line2 px-3 py-2.5 text-[16px] font-normal outline-none focus:border-solar";
+  const sugeridas = vinetas.filter((v) => v !== "ENT");
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Agregar seguimiento"
+      onClick={(e) => e.target === e.currentTarget && cerrar()}
+    >
+      <form onSubmit={agregar} className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 text-left shadow-xl">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="label text-solar">Nuevo</p>
+            <h2 className="text-[20px] font-extrabold leading-tight">Agregar seguimiento</h2>
+          </div>
+          <button type="button" onClick={cerrar} className="rounded-full border border-line2 px-3 py-1 text-[13px] font-bold">
+            Cerrar
+          </button>
+        </div>
+        <div className="mt-4 grid gap-3">
+          <label className="grid gap-1 text-[13px] font-bold">
+            Nombre
+            <input value={cliente} onChange={(e) => setCliente(e.target.value)} maxLength={100} className={campo} placeholder="Persona o empresa" />
+          </label>
+          <label className="grid gap-1 text-[13px] font-bold">
+            Celular (opcional)
+            <input value={celular} onChange={(e) => setCelular(e.target.value)} maxLength={40} inputMode="tel" className={campo} placeholder="10 dígitos" />
+          </label>
+          <label className="grid gap-1 text-[13px] font-bold">
+            Ciudad
+            <input value={ciudad} onChange={(e) => setCiudad(e.target.value)} maxLength={60} list="ciudades-nuevo" className={campo} placeholder="Ej. Monterrey" />
+            <datalist id="ciudades-nuevo">
+              {ciudades.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </label>
+          <label className="grid gap-1 text-[13px] font-bold">
+            Viñeta
+            <input
+              value={vineta}
+              onChange={(e) => setVineta(e.target.value.toUpperCase())}
+              maxLength={15}
+              className={campo}
+              placeholder="Escribe una nueva o elige abajo"
+            />
+          </label>
+          {sugeridas.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {sugeridas.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setVineta(v)}
+                  aria-pressed={vineta === v}
+                  className={`rounded-full border px-3 py-1.5 text-[13px] font-bold ${vineta === v ? "border-ink bg-ink text-white" : "border-line2 bg-white text-ink"}`}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            type="submit"
+            disabled={enviando}
+            className="flex min-h-[46px] w-full items-center justify-center rounded-full bg-solar px-4 text-[15px] font-bold text-white disabled:opacity-60"
+          >
+            {enviando ? "Agregando…" : "Agregar"}
+          </button>
+          {msg && <p className="text-[13px] font-semibold text-warn">{msg}</p>}
+          <p className="text-[12.5px] text-muted">Se guarda en la nube y lo ven todos los que entran al tablero.</p>
+        </div>
+      </form>
     </div>
   );
 }

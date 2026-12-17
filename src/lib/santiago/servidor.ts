@@ -92,3 +92,26 @@ export async function guardarVarias(cambios: Record<string, unknown>) {
   for (const [id, valor] of Object.entries(cambios)) args.push(id, JSON.stringify(valor));
   if (args.length > 2) await comando(args);
 }
+
+/* ---------- seguimientos nuevos que agrega Santiago desde el tablero ---------- */
+
+const CLAVE_NUEVOS = "santiago:nuevos";
+
+export async function leerNuevos(): Promise<unknown[]> {
+  const plano: string[] = (await comando(["HGETALL", CLAVE_NUEVOS])) ?? [];
+  const salida: unknown[] = [];
+  for (let i = 0; i + 1 < plano.length; i += 2) {
+    try {
+      salida.push(JSON.parse(plano[i + 1]));
+    } catch {}
+  }
+  return salida;
+}
+
+export async function guardarNuevo(id: string, valor: unknown) {
+  await comando(["HSET", CLAVE_NUEVOS, id, JSON.stringify(valor)]);
+}
+
+export async function borrarNuevo(id: string) {
+  await comando(["HDEL", CLAVE_NUEVOS, id]);
+}

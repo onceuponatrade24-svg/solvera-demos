@@ -6,12 +6,20 @@
  * dice quién la mandó: PF (Sofía / Rodrigo Cortés / Pulso Fino), W (Alfredo Valencia),
  * KT (Kingoftime) o ENT (otra persona, por ejemplo el repartidor).
  * CLIENTES SOLVERA = proyectos de Solvera (origen SOL, se ve como "TEPIC").
+ * Además, los seguimientos que Santiago agrega desde el tablero llevan la viñeta que él escriba.
  */
 
 import { PAQUETES } from "@/data/portafolio";
 import { PAGINAS_WEB, SOLUCIONES } from "@/data/soluciones";
 
-export type Origen = "W" | "KT" | "MDT" | "PF" | "ENT" | "SOL";
+/** W, KT, MDT, PF, ENT, TEPIC o cualquier viñeta que Santiago escriba al agregar un seguimiento. */
+export type Origen = string;
+
+/** Seguimiento que Santiago agrega desde el tablero (se guarda en la nube compartida). */
+export type Nuevo = { id: string; cliente: string; celular: string; ciudad: string; vineta: string; fecha: string };
+
+/** La sección de proyectos de Solvera trae "SOL" en la hoja; en el tablero se llama TEPIC. */
+const etiquetaDe = (o: string) => (o === "SOL" ? "TEPIC" : o);
 
 export type Registro = {
   id: string;
@@ -30,6 +38,8 @@ export type Registro = {
   compras: number;
   /** De qué hojas salieron esas compras. */
   origenes: Origen[];
+  /** true = lo agregó Santiago desde el tablero (se puede quitar). */
+  agregado?: boolean;
 };
 
 const PESTANAS: { nombre: string; origen: Origen }[] = [
@@ -66,7 +76,7 @@ export function fechaCorta(iso: string): string {
   return iso ? `${d}/${m}/${a}` : "";
 }
 
-export function armarRegistros(hojas: Record<string, string[][]>): Registro[] {
+export function armarRegistros(hojas: Record<string, string[][]>, nuevos: Nuevo[] = []): Registro[] {
   const salida: Registro[] = [];
   for (const { nombre, origen } of PESTANAS) {
     const celdas = hojas[nombre] ?? [];
@@ -101,7 +111,7 @@ export function armarRegistros(hojas: Record<string, string[][]>): Registro[] {
       if (!cliente || !anio) return;
       if (/pendiente/i.test(v(f, c.entrega))) return;
       if (!(ANIOS as readonly number[]).includes(anio)) return;
-      const o = (["W", "KT", "MDT", "PF", "ENT", "SOL"] as Origen[]).find((x) => x === v(f, c.origen)) ?? origen;
+      const o = etiquetaDe((["W", "KT", "MDT", "PF", "ENT", "SOL"] as Origen[]).find((x) => x === v(f, c.origen)) ?? origen);
       salida.push({
         id: `${origen}-${i}-${v(f, c.num)}-${cliente}`.toLowerCase().replace(/\s+/g, "-"),
         origen: o,
@@ -118,6 +128,26 @@ export function armarRegistros(hojas: Record<string, string[][]>): Registro[] {
       });
     });
   }
+  for (const n of nuevos) {
+    const anio = +String(n.fecha).slice(0, 4);
+    if (!n.id || !n.cliente || !anio) continue;
+    const o = etiquetaDe(String(n.vineta || "NUEVO").toUpperCase());
+    salida.push({
+      id: n.id,
+      origen: o,
+      anio,
+      fechaContacto: /^\d{4}-\d{2}-\d{2}$/.test(n.fecha) ? n.fecha : "",
+      numVenta: "",
+      medio: "AGREGADO",
+      cliente: n.cliente,
+      celular: n.celular ?? "",
+      ciudad: ciudadNormal(n.ciudad ?? ""),
+      nota: "",
+      compras: 1,
+      origenes: [o],
+      agregado: true,
+    });
+  }
   // Por año y fecha de contacto (las de igual fecha conservan su orden original).
   const ordenadas = salida
     .map((r, i) => ({ r, i }))
@@ -125,6 +155,9 @@ export function armarRegistros(hojas: Record<string, string[][]>): Registro[] {
     .map((x) => x.r);
   return sinRepetidos(ordenadas);
 }
+
+/** Viñetas propias primero (TEPIC y las que agregue Santiago), luego PF, W, KT, MDT, ENT. */
+export const ordenOrigen = (o: string) => ["PF", "W", "KT", "MDT", "ENT"].indexOf(o) + 1;
 
 /** Últimos 10 dígitos del teléfono; vacío si no hay un número completo. */
 const telClave = (t: string) => {
@@ -155,7 +188,7 @@ function sinRepetidos(lista: Registro[]): Registro[] {
     if (!ultima.ciudad) ultima.ciudad = g.find((r) => r.ciudad)?.ciudad ?? "";
     ultima.compras = g.length;
     ultima.nota = g.map((r) => r.nota).filter(Boolean).join(" · ");
-    ultima.origenes = (["SOL", "PF", "W", "KT", "MDT", "ENT"] as Origen[]).filter((o) => g.some((r) => r.origen === o));
+    ultima.origenes = [...new Set(g.map((r) => r.origen))].sort((a, b) => ordenOrigen(a) - ordenOrigen(b));
     for (const r of g) if (r !== ultima) quitar.add(r);
   }
   return lista.filter((r) => !quitar.has(r));
