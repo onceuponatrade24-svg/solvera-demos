@@ -32,14 +32,11 @@ export async function POST(req: Request) {
   if (!hayBase()) return sinBase();
 
   let cambios: Record<string, Record<string, unknown>> = {};
-  let reinicio = "";
   try {
     const cuerpo = await req.json();
     cambios = cuerpo?.cambios ?? {};
-    reinicio = String(cuerpo?.reinicio ?? "");
   } catch {}
-  // Un dispositivo con datos de antes del último reinicio no los vuelve a subir.
-  if (reinicio !== REINICIO) return NextResponse.json({ ok: false, error: "Recarga la página.", reinicio: REINICIO }, { status: 409 });
+  // No rechazar dispositivos antiguos: sus cambios pendientes pueden ser recuperables.
   const entradas = Object.entries(cambios).slice(0, 1000);
   const limpio: Record<string, unknown> = {};
   for (const [id, l] of entradas) {
