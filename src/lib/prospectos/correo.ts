@@ -3,9 +3,9 @@
  * Se arma un texto según el giro del prospecto y la versión (A, B o C) del primer correo.
  * Texto simple, un solo enlace (el demo del giro) y opción de baja.
  */
+import { SITIO } from "@/lib/sitio";
 import type { Prospecto } from "./tipos";
 
-const SITIO = "https://solvera-demos.vercel.app";
 export const TELEFONO_FIRMA = "33 1074 2087";
 
 type Giro = {

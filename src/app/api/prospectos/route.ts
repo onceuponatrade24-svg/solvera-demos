@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { respaldar } from "@/lib/prospectos/respaldo";
 import { hayBase, leerTodos, marcar, revisarCodigo } from "@/lib/prospectos/servidor";
 
 /*
@@ -9,6 +10,7 @@ import { hayBase, leerTodos, marcar, revisarCodigo } from "@/lib/prospectos/serv
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const sinBase = () => NextResponse.json({ ok: false, error: "Todavía no hay base compartida." }, { status: 503 });
 
@@ -36,6 +38,7 @@ export async function POST(req: Request) {
   } catch {}
   try {
     const listos = await marcar(cambios);
+    after(respaldar);
     return NextResponse.json({ ok: true, guardados: listos.length });
   } catch {
     return NextResponse.json({ ok: false, error: "No pude guardar en la base compartida." }, { status: 502 });

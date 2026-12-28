@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { createHmac, randomBytes } from "node:crypto";
 import { acceso, revisarCodigo } from "@/lib/santiago/servidor";
+import { revisarCodigo as revisarProspectos } from "@/lib/prospectos/servidor";
 import { ALCANCES, cliente, ORGANIZADOR, redireccion } from "@/lib/santiago/google";
 
 /*
- * Paso único: Dirección conecta su cuenta de Google para que el tablero pueda crear reuniones.
+ * Paso único: Dirección conecta su cuenta de Google para que los tableros puedan crear reuniones, mandar correos y llevar el respaldo.
  * Se abre como /api/santiago/google/conectar?codigo=XXXX
  */
 
@@ -17,7 +18,10 @@ function firmar(valor: string) {
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const rev = await revisarCodigo(req, url.searchParams.get("codigo") ?? "");
+  const codigo = url.searchParams.get("codigo") ?? "";
+  // Sirve el código de cualquiera de los dos tableros (clientes o prospectos).
+  let rev = await revisarCodigo(req, codigo);
+  if (!rev.ok) rev = await revisarProspectos(req, codigo);
   if (!rev.ok) return new NextResponse(rev.error, { status: rev.status });
   const c = cliente();
   if (!c) return new NextResponse("Faltan GOOGLE_AGENDA_CLIENT_ID y GOOGLE_AGENDA_CLIENT_SECRET en Vercel.", { status: 503 });
