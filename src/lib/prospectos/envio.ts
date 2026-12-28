@@ -9,6 +9,7 @@
  *  - Si alguien responde, rebota o pide baja, la secuencia se detiene.
  */
 import { google, ORGANIZADOR } from "@/lib/santiago/google";
+import { SITIO } from "@/lib/sitio";
 import { armarCorreo, DIAS_PASO, giroDe, type Firma } from "./correo";
 import { comando, guardar, leerTodos } from "./servidor";
 import { VARIANTES, type Prospecto } from "./tipos";
@@ -142,6 +143,70 @@ export async function revisarRespuestas(limite = 120): Promise<Respuesta[]> {
   return salida;
 }
 
+/**
+ * Coteja la base con los enviados de Gmail: a quién ya se le escribió, cuántos correos lleva, cuándo y en qué hilo.
+ * Sirve después de restaurar un respaldo, para no repetir correos y poder seguir en el mismo hilo.
+ */
+export async function reconstruir() {
+  const ids: string[] = [];
+  let pagina = "";
+  do {
+    const r = await google(`${GMAIL}/messages?${new URLSearchParams({ q: "in:sent after:2026/12/06", maxResults: "500", ...(pagina ? { pageToken: pagina } : {}) })}`);
+    ids.push(...(r.messages ?? []).map((m: { id: string }) => m.id));
+    pagina = r.nextPageToken ?? "";
+  } while (pagina && ids.length < 3000);
+
+  type Enviado = { para: string; asunto: string; mensajeId: string; hilo: string; ms: number };
+  const enviados: Enviado[] = [];
+  for (let i = 0; i < ids.length; i += 15) {
+    const bloque = await Promise.all(
+      ids.slice(i, i + 15).map((id) => google(`${GMAIL}/messages/${id}?format=metadata&metadataHeaders=To&metadataHeaders=Subject&metadataHeaders=Message-ID`)),
+    );
+    for (const m of bloque) {
+      const h = (n: string) => (m.payload?.headers ?? []).find((x: { name: string }) => x.name.toLowerCase() === n)?.value ?? "";
+      const para = (h("to").match(/[^\s<>,"]+@[^\s<>,"]+/)?.[0] ?? "").toLowerCase();
+      if (para && para !== ORGANIZADOR) enviados.push({ para, asunto: h("subject"), mensajeId: h("message-id"), hilo: String(m.threadId), ms: Number(m.internalDate) });
+    }
+  }
+  enviados.sort((a, b) => a.ms - b.ms);
+  const porCorreo = new Map<string, Enviado[]>();
+  for (const e of enviados) porCorreo.set(e.para, [...(porCorreo.get(e.para) ?? []), e]);
+
+  const diaMx = (ms: number) => new Date(ms - 6 * 3600_000).toISOString().slice(0, 10);
+  const todos = Object.values(await leerTodos());
+  const cambiados: Prospecto[] = [];
+  const conocidos = new Set<string>();
+  for (const p of todos) {
+    if (!p.correo) continue;
+    conocidos.add(p.correo);
+    const suyos = porCorreo.get(p.correo);
+    if (!suyos) continue;
+    const primero = suyos[0];
+    const delHilo = suyos.filter((e) => e.hilo === primero.hilo);
+    const paso = Math.max(p.paso, Math.min(4, delHilo.length));
+    const n: Prospecto = {
+      ...p,
+      hilo: primero.hilo,
+      mensajeId: primero.mensajeId,
+      paso,
+      enviado: diaMx(primero.ms),
+      ultimoEnvio: diaMx(delHilo[delHilo.length - 1].ms),
+      variante: p.variante || (/^¿/.test(primero.asunto) ? "A" : /^pregunta r/i.test(primero.asunto) ? "B" : /^una hora/i.test(primero.asunto) ? "C" : ""),
+      estatus: p.estatus === "nuevo" || p.estatus === "sin-correo" ? "en-secuencia" : p.estatus,
+    };
+    if ((Object.keys(n) as (keyof Prospecto)[]).some((k) => n[k] !== p[k])) cambiados.push({ ...n, cambio: new Date().toISOString() });
+  }
+  await guardar(cambiados);
+  return {
+    enviadosEnGmail: enviados.length,
+    actualizados: cambiados.length,
+    // Marcados como contactados en la base, pero sin correo en Gmail.
+    sinRastro: todos.filter((p) => p.paso > 0 && !porCorreo.has(p.correo)).map((p) => p.empresa),
+    // Destinatarios que no están en la base (también salen aquí los correos normales de Dirección).
+    sinFicha: [...porCorreo.keys()].filter((c) => !conocidos.has(c)).length,
+  };
+}
+
 const ESTATUS_TEXTO: Record<string, string> = { respondio: "Respondió", "no-interesa": "Dijo que no le interesa", baja: "Pidió no recibir más correos" };
 
 /** Avisa a Dirección (a su propio correo) cuando un prospecto contesta. Los rebotes no se avisan. */
@@ -160,7 +225,7 @@ export async function alertar(respuestas: Respuesta[]) {
       "",
     ]),
     "Contéstale desde Gmail en el mismo hilo (busca el nombre de la empresa en tu bandeja).",
-    "Tablero: https://solvera-demos.vercel.app/prospectos",
+    `Tablero: ${SITIO}/prospectos`,
   ].join("\n");
   const c = await leerConfig();
   await mandar({ para: ORGANIZADOR, asunto, cuerpo, nombre: `Tablero de prospectos (${c.firmaNombre})` });
@@ -180,6 +245,8 @@ export async function siguiente(): Promise<{ enviado: boolean; motivo?: string; 
   const toca = todos
     .filter((p) => p.estatus === "en-secuencia" && p.hilo && p.paso >= 1 && p.paso < 4 && p.ultimoEnvio !== hoy)
     .filter((p) => diasEntre(p.enviado, hoy) >= DIAS_PASO[p.paso + 1])
+    // Si hubo una pausa, los seguimientos no se juntan: se respeta la separación entre un correo y el siguiente.
+    .filter((p) => diasEntre(p.ultimoEnvio || p.enviado, hoy) >= DIAS_PASO[p.paso + 1] - (DIAS_PASO[p.paso] ?? 0))
     .sort((a, b) => a.enviado.localeCompare(b.enviado))[0];
   if (toca) {
     const paso = toca.paso + 1;

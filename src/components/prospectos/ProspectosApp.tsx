@@ -382,6 +382,7 @@ type EstadoEnvio = {
   gmail: { ok: boolean; error?: string };
   hoy: { total: number; nuevos: number };
   tope: number;
+  respaldo: { liga: string; ultimo: string; error: string };
 };
 
 function Envios({ codigo, todos, alCambiar }: { codigo: string; todos: Prospecto[]; alCambiar: () => void }) {
@@ -433,13 +434,30 @@ function Envios({ codigo, todos, alCambiar }: { codigo: string; todos: Prospecto
               Hoy: <b>{est.hoy.nuevos}</b> de {est.config.limiteNuevos} nuevos · {est.hoy.total} en total (tope {est.tope})
             </span>
           </div>
+          <p className="mt-2 text-[13px]">
+            Respaldo en Google Sheets:{" "}
+            {est.respaldo.liga ? (
+              <a className="font-bold text-solar underline" href={est.respaldo.liga} target="_blank" rel="noreferrer">
+                abrir la hoja
+              </a>
+            ) : (
+              <span className="text-muted">se crea al conectar la cuenta de Dirección</span>
+            )}
+            {est.respaldo.ultimo && (
+              <span className="text-muted">
+                {" "}
+                · actualizada {new Date(est.respaldo.ultimo).toLocaleString("es-MX", { timeZone: "America/Mexico_City", dateStyle: "medium", timeStyle: "short" })}
+              </span>
+            )}
+            {est.respaldo.error && <span className="font-semibold text-bad"> · {est.respaldo.error}</span>}
+          </p>
           {!est.gmail.ok && (
             <p className="mt-2 text-[13px]">
               Para conectar:{" "}
               <a className="font-bold text-solar underline" href={`/api/santiago/google/conectar?codigo=${encodeURIComponent(codigo)}`}>
                 dar permiso con la cuenta de Dirección
-              </a>{" "}
-              y pegar el texto que sale en Vercel como GOOGLE_AGENDA_TOKEN.
+              </a>
+              .
             </p>
           )}
 

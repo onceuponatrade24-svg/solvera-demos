@@ -116,8 +116,25 @@ function datosBase(x: Record<string, unknown>) {
   };
 }
 
-/** Agrega prospectos nuevos. Los que ya existen (misma empresa y ciudad, o mismo correo) se saltan. */
-export async function importar(entrada: Record<string, unknown>[]) {
+/** Seguimiento de un respaldo (estatus, correos enviados, hilo…), validado. */
+function seguimientoDe(x: Record<string, unknown>, correo: string) {
+  return {
+    estatus: ESTATUS_IDS.includes(x.estatus as never) ? (x.estatus as Prospecto["estatus"]) : correo ? ("nuevo" as const) : ("sin-correo" as const),
+    variante: VARIANTES.some((v) => v.id === x.variante) ? String(x.variante) : "",
+    paso: Math.max(0, Math.min(4, Number(x.paso) || 0)),
+    enviado: fecha(x.enviado),
+    ultimoEnvio: fecha(x.ultimoEnvio),
+    respondio: fecha(x.respondio),
+    hilo: txt(x.hilo, 60),
+    mensajeId: txt(x.mensajeId, 300),
+  };
+}
+
+/**
+ * Agrega prospectos nuevos. Los que ya existen (misma empresa y ciudad, o mismo correo) se saltan.
+ * Con conSeguimiento se respeta el estatus que traen (para restaurar un respaldo).
+ */
+export async function importar(entrada: Record<string, unknown>[], conSeguimiento = false) {
   const todos = await leerTodos();
   const correos = new Set(Object.values(todos).map((p) => p.correo).filter(Boolean));
   const nuevos: Prospecto[] = [];
@@ -143,6 +160,7 @@ export async function importar(entrada: Record<string, unknown>[]) {
       notas: txt(x.notas, 1000),
       hilo: "",
       mensajeId: "",
+      ...(conSeguimiento ? seguimientoDe(x, b.correo) : {}),
       cambio: new Date().toISOString(),
     });
     if (b.correo) correos.add(b.correo);

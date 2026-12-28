@@ -1,10 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { acceso } from "@/lib/santiago/servidor";
-import { cliente, ORGANIZADOR, redireccion } from "@/lib/santiago/google";
+import { cliente, guardarPermiso, ORGANIZADOR, redireccion } from "@/lib/santiago/google";
 
 /*
  * Google regresa aquí después de que Dirección autoriza.
- * Muestra el token UNA vez para pegarlo en Vercel como GOOGLE_AGENDA_TOKEN.
+ * Guarda el permiso cifrado en la base; no hay que copiar nada.
  */
 
 export const runtime = "nodejs";
@@ -68,12 +68,13 @@ export async function GET(req: Request) {
       403,
     );
   }
+  try {
+    await guardarPermiso(String(d.refresh_token));
+  } catch {
+    return pagina("No se pudo guardar", "<h1>Google autorizó, pero no pude guardar el permiso.</h1><p>Vuelve a intentarlo en un minuto.</p>", 502);
+  }
   return pagina(
     "Google conectado",
-    `<h1>✓ Cuenta ${esc(correo)} autorizada</h1>
-<p>Último paso: copia este texto y pégalo en Vercel como <b>GOOGLE_AGENDA_TOKEN</b> (Production). Luego da <b>Redeploy</b>.</p>
-<textarea id="t" readonly>${esc(d.refresh_token)}</textarea>
-<button onclick="navigator.clipboard.writeText(document.getElementById('t').value);this.textContent='¡Copiado!'">Copiar</button>
-<ol><li>Es como una llave: no lo mandes por WhatsApp ni correo.</li><li>Esta página no se guarda; si la cierras, se puede volver a conectar.</li></ol>`,
+    `<h1>✓ Listo, la cuenta ${esc(correo)} quedó conectada</h1><p>No hay que copiar nada. Ya puedes cerrar esta página.</p>`,
   );
 }

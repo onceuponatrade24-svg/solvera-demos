@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const rev = await revisarCodigo(req, req.headers.get("x-codigo") ?? "");
   if (!rev.ok) return NextResponse.json({ ok: false, error: rev.error }, { status: rev.status });
-  return NextResponse.json({ ok: true, google: hayGoogle(), organizador: ORGANIZADOR, vendedor: VENDEDOR });
+  return NextResponse.json({ ok: true, google: await hayGoogle(), organizador: ORGANIZADOR, vendedor: VENDEDOR });
 }
 
 const txt = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -22,7 +22,7 @@ const txt = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").tr
 export async function POST(req: Request) {
   const rev = await revisarCodigo(req, req.headers.get("x-codigo") ?? "");
   if (!rev.ok) return NextResponse.json({ ok: false, error: rev.error }, { status: rev.status });
-  if (!hayGoogle()) return NextResponse.json({ ok: false, error: "Falta conectar Google." }, { status: 503 });
+  if (!(await hayGoogle())) return NextResponse.json({ ok: false, error: "Falta conectar Google." }, { status: 503 });
 
   let b: Record<string, unknown> = {};
   try {
