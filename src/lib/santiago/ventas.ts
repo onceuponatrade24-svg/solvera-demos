@@ -313,7 +313,7 @@ export function guardarSinSubir(s: Set<string>) {
   } catch {}
 }
 
-/* ---------- reinicio: cuando Dirección borra todo, cada dispositivo borra lo suyo ---------- */
+/* ---------- compatibilidad del marcador de reinicio (no destructivo) ---------- */
 
 const LLAVE_REINICIO = "santiago-reinicio";
 
@@ -325,15 +325,12 @@ export function reinicioLocal(): string {
   }
 }
 
-/** Si la nube trae un reinicio nuevo, borra lo de este dispositivo. Devuelve true si borró. */
+/** Conservar incluso los datos locales anteriores a un cambio de marcador. */
 export function aplicarReinicio(reinicio: unknown): boolean {
-  if (typeof reinicio !== "string" || !reinicio || reinicio === reinicioLocal()) return false;
-  try {
-    localStorage.removeItem(LLAVE);
-    localStorage.removeItem(LLAVE_SIN_SUBIR);
-    localStorage.setItem(LLAVE_REINICIO, reinicio);
-  } catch {}
-  return true;
+  if (typeof reinicio === "string" && reinicio && reinicio !== reinicioLocal()) {
+    try { localStorage.setItem(LLAVE_REINICIO, reinicio); } catch {}
+  }
+  return false;
 }
 
 /** Contactado = ya tiene fecha de llamada o un estatus marcado. */
