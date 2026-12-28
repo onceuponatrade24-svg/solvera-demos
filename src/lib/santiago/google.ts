@@ -1,3 +1,6 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { comando, hayBase } from "@/lib/prospectos/servidor";
+
 /*
  * Reuniones de Google Meet para Clientes Comercializadora TRD.
  *
@@ -7,7 +10,10 @@
  *
  * Variables en Vercel (nunca en el código):
  *   GOOGLE_AGENDA_CLIENT_ID / GOOGLE_AGENDA_CLIENT_SECRET  → cliente OAuth del proyecto de Google Cloud
- *   GOOGLE_AGENDA_TOKEN                                    → token que se obtiene una vez en /api/santiago/google/conectar
+ *
+ * El permiso de Dirección se obtiene una vez en /api/santiago/google/conectar y se guarda cifrado en la base
+ * (GOOGLE_AGENDA_TOKEN en Vercel sigue sirviendo si no hay uno guardado).
+ *
  *   AGENDA_ORGANIZADOR (opcional)                          → por defecto direccion@solveralabs.com.mx
  *   AGENDA_VENDEDOR (opcional)                             → por defecto edgar.romero@solveralabs.com.mx
  */
@@ -23,6 +29,8 @@ export const ALCANCES = [
   // Prospectos Solvera: enviar la secuencia de correos desde Dirección y ver si respondieron.
   "https://www.googleapis.com/auth/gmail.send",
   "https://www.googleapis.com/auth/gmail.readonly",
+  // Hoja de respaldo de prospectos: solo archivos que crea este tablero.
+  "https://www.googleapis.com/auth/drive.file",
 ];
 
 export function cliente() {
@@ -31,8 +39,39 @@ export function cliente() {
   return id && secreto ? { id, secreto } : null;
 }
 
-export function hayGoogle() {
-  return !!(cliente() && process.env.GOOGLE_AGENDA_TOKEN);
+/* ---------- permiso guardado (cifrado con el secreto del cliente de Google, que solo está en Vercel) ---------- */
+
+const CLAVE_PERMISO = "google:permiso";
+const llavePermiso = (secreto: string) => createHash("sha256").update(`permiso-google:${secreto}`).digest();
+
+export async function guardarPermiso(refresh: string) {
+  const c = cliente();
+  if (!c || !hayBase()) throw new Error("Falta la base o las llaves de Google.");
+  const iv = randomBytes(12);
+  const x = createCipheriv("aes-256-gcm", llavePermiso(c.secreto), iv);
+  const datos = Buffer.concat([x.update(refresh, "utf8"), x.final()]);
+  await comando(["SET", CLAVE_PERMISO, [iv, x.getAuthTag(), datos].map((b) => b.toString("base64url")).join(".")]);
+  cacheAcceso = null;
+}
+
+async function permiso(): Promise<string> {
+  const c = cliente();
+  if (!c) return "";
+  if (hayBase()) {
+    try {
+      const [iv, sello, datos] = String((await comando(["GET", CLAVE_PERMISO])) ?? "").split(".").map((s) => Buffer.from(s, "base64url"));
+      if (datos) {
+        const d = createDecipheriv("aes-256-gcm", llavePermiso(c.secreto), iv);
+        d.setAuthTag(sello);
+        return Buffer.concat([d.update(datos), d.final()]).toString("utf8");
+      }
+    } catch {}
+  }
+  return process.env.GOOGLE_AGENDA_TOKEN ?? "";
+}
+
+export async function hayGoogle() {
+  return !!(await permiso());
 }
 
 export const redireccion = (origen: string) => `${origen}/api/santiago/google/callback`;
@@ -42,7 +81,7 @@ let cacheAcceso: { token: string; vence: number } | null = null;
 async function tokenDeAcceso(): Promise<string> {
   if (cacheAcceso && cacheAcceso.vence > Date.now() + 60_000) return cacheAcceso.token;
   const c = cliente();
-  const refresh = process.env.GOOGLE_AGENDA_TOKEN;
+  const refresh = await permiso();
   if (!c || !refresh) throw new Error("Google no está conectado.");
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",

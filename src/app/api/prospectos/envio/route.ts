@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { estadoRespaldo, respaldar, restaurarDesdeHoja } from "@/lib/prospectos/respaldo";
 import { hayBase, leerTodos, revisarCodigo } from "@/lib/prospectos/servidor";
-import { alertar, contadores, gmailListo, guardarConfig, leerConfig, prueba, revisarRespuestas, siguiente, TOPE_TOTAL } from "@/lib/prospectos/envio";
+import { alertar, contadores, gmailListo, guardarConfig, leerConfig, prueba, reconstruir, revisarRespuestas, siguiente, TOPE_TOTAL } from "@/lib/prospectos/envio";
 import { armarCorreo } from "@/lib/prospectos/correo";
 import { hayGoogle } from "@/lib/santiago/google";
 
@@ -12,6 +13,9 @@ import { hayGoogle } from "@/lib/santiago/google";
  * POST { accion: "prueba", id, variante }       → manda los 4 correos de ejemplo a Dirección
  * POST { accion: "revisar" }                    → busca respuestas y rebotes; avisa a Dirección por correo si alguien contestó
  * POST { accion: "siguiente" }                  → manda UN correo (seguimiento o nuevo)
+ * POST { accion: "reconstruir" }                → coteja con los enviados de Gmail (hilo, correos enviados y fechas)
+ * POST { accion: "respaldar" }                  → pasa a la hoja de Google lo que haya cambiado
+ * POST { accion: "restaurar" }                  → regresa a la base lo que falte, desde la hoja de Google
  */
 
 export const runtime = "nodejs";
@@ -31,8 +35,8 @@ export async function POST(req: Request) {
   try {
     switch (d.accion) {
       case "estado": {
-        const gmail = hayGoogle() ? await gmailListo() : { ok: false, error: "Google no está conectado." };
-        return json({ ok: true, config: await leerConfig(), gmail, hoy: await contadores(), tope: TOPE_TOTAL });
+        const gmail = (await hayGoogle()) ? await gmailListo() : { ok: false, error: "Google no está conectado." };
+        return json({ ok: true, config: await leerConfig(), gmail, hoy: await contadores(), tope: TOPE_TOTAL, respaldo: await estadoRespaldo() });
       }
       case "vista": {
         const p = (await leerTodos())[String(d.id ?? "")];
@@ -57,10 +61,26 @@ export async function POST(req: Request) {
       }
       case "revisar": {
         const cambios = await revisarRespuestas();
+        after(respaldar);
         return json({ ok: true, cambios, avisados: await alertar(cambios) });
       }
       case "siguiente":
-        return json({ ok: true, ...(await siguiente()) });
+        {
+          const r = await siguiente();
+          if (r.enviado) after(respaldar);
+          return json({ ok: true, ...r });
+        }
+      case "reconstruir": {
+        const r = await reconstruir();
+        after(respaldar);
+        return json({ ok: true, ...r });
+      }
+      case "respaldar": {
+        const r = await respaldar();
+        return json({ ...r, respaldo: await estadoRespaldo() }, r.ok ? 200 : 502);
+      }
+      case "restaurar":
+        return json({ ok: true, ...(await restaurarDesdeHoja()) });
       default:
         return json({ ok: false, error: "Acción desconocida." }, 400);
     }
