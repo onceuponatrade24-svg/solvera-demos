@@ -59,3 +59,10 @@
  .solverin-root.sv-chat-only .solverin-panel{right:12px;bottom:12px;max-height:calc(100dvh - 24px)}
 }
 @media(prefers-reduced-motion:reduce){.sv-cine-layer *{animation:none!important;transition:none!important}}
+
+/* In the client presentation the guide is visible by default, but stays unobtrusive between demonstrations. */
+.sv-cine-layer[data-professional="true"] .sv-cine-controls{background:#1b1c1eeb;border-color:#414044;box-shadow:0 8px 26px #0005;border-radius:14px;padding:5px}
+.sv-cine-layer[data-professional="true"] .sv-cine-controls button{border-radius:9px;border-color:#55504a;font-weight:700}
+.sv-cine-layer[data-professional="true"] .sv-cine-controls .sv-cine-start{background:#ff8a00;border-color:#ff8a00;color:#14100d}
+.sv-cine-layer[data-professional="true"] .sv-cine-highlight{animation:none;box-shadow:0 0 0 3px #ff8a0020}
+.sv-cine-layer[data-professional="true"] .sv-cine-caption span{background:#18191bf2;font-size:clamp(15px,1.8vw,21px);font-weight:650;line-height:1.6}
