@@ -20,3 +20,8 @@ export const MISSIONS: Mission[] = [
   mission("sistema","06","Ventas y almacén no se ponen de acuerdo.","Ventas, compras y almacén necesitan hablar entre sí.","Toda tu empresa conectada en una aplicación a la medida.","Equipos y operación",["Almacén actualiza existencias","Ventas y compras trabajan sobre los mismos datos","Dirección consulta el estado de toda la operación"]),
 ].sort((a,b)=>a.number.localeCompare(b.number));
 export const getMission = (id: string) => MISSIONS.find(m => m.id === id);
+/** Corporate presentation visuals keep the original social series intact. */
+export const PROFESSIONAL_STORIES: Mission[] = MISSIONS.map(m=>({
+  ...m, poster:`/world/pro/${m.id}.webp`, video:`/world/pro/${m.id}.mp4`,
+}));
+export const getProfessionalStory = (id: string) => PROFESSIONAL_STORIES.find(m=>m.id===id);

@@ -15,14 +15,14 @@ export function SolverinAvatar({ className = "" }: { className?: string }) {
 }
 
 /** The hero invitation opens the actual in-page guided walk. */
-export function SolverinInvite(){
+export function SolverinInvite({social=false}:{social?:boolean}){
   return <button type="button" className="solverin-invite" onClick={()=>window.dispatchEvent(new Event("solverin:tour-start"))}>
-    <SolverinAvatar/><span><strong>¡Hola, soy Solverín!</strong><small>Acompáñame por Demo World.</small></span><span className="solverin-invite-arrow" aria-hidden="true">↗</span>
+    <SolverinAvatar/><span><strong>¡Hola, soy Solverín!</strong><small>{social?"Acompáñame por Demo World.":"Conoce las soluciones conmigo."}</small></span><span className="solverin-invite-arrow" aria-hidden="true">↗</span>
   </button>;
 }
 
 /** Chat is optional. The mascot welcomes and accompanies visitors freely on the page. */
-export function Solverin(){
+export function Solverin({social=false}:{social?:boolean}){
   const context=guidePath(usePathname());
   const [open,setOpen]=useState(false);
   const [messages,setMessages]=useState<Message[]>([]);
@@ -69,16 +69,16 @@ export function Solverin(){
   async function toggleVoice(){const p=audio.current;if(!p)return;if(!p.paused){p.pause();return;}setAudioError(false);try{p.currentTime=0;await p.play();}catch{setAudioError(true);setPlaying(false);}}
 
   return <>
-    <SolverinWalk context={context} chatOpen={open} onChat={()=>setOpen(true)}/>
+    <SolverinWalk professional={!social} context={context} chatOpen={open} onChat={()=>setOpen(true)}/>
     {open&&<div className="solverin-root sv-chat-only">
       <section id="solverin-panel" className="solverin-panel" role="region" aria-label="Guía interactiva Solverín">
         <header className="solverin-head">
-          <SolverinAvatar/><div className="solverin-heading"><div className="solverin-status"><i/> GUÍA DEL DEMO WORLD</div><h2>Solverín<span>.</span></h2><p>{context==="home"?"Tu aliado para avanzar":offerName(context)}</p></div>
+          <SolverinAvatar/><div className="solverin-heading"><div className="solverin-status"><i/> ASESOR DE SOLUCIONES</div><h2>Solverín<span>.</span></h2><p>{context==="home"?"Tu aliado para avanzar":offerName(context)}</p></div>
           <button type="button" ref={close} className="solverin-close" onClick={dismiss} aria-label="Cerrar guía">×</button>
         </header>
         <div className="solverin-toolbar">
           <nav className="solverin-tabs" aria-label="Modo de la guía">
-            <button type="button" aria-pressed="true">Pregúntame</button><button type="button" onClick={walk}>Recorrido vivo ↗</button>
+            <button type="button" aria-pressed="true">Pregúntame</button><button type="button" onClick={walk}>Recorrido guiado ↗</button>
           </nav>
           <button type="button" className="solverin-voice" onClick={toggleVoice} aria-pressed={playing} aria-label={playing?"Pausar la voz de Solverín":"Escuchar a Solverín"}>{playing?"■ Pausar":"♫ Escuchar"}</button>
           <audio ref={audio} src={context==="home"?"/world/solverin-welcome.mp3":`/world/solverin-${context}.mp3`} preload="none" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)} onError={()=>{setAudioError(true);setPlaying(false);}}/>

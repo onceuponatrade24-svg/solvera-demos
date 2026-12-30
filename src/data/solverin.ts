@@ -18,7 +18,7 @@ const SOLUTIONS = MISSIONS.map(m => ({
 }));
 
 export function guidePath(path: string | null): string | null {
-  if (path === "/") return "home";
+  if (path === "/" || path === "/experiencia") return "home";
   if (path === "/paginas-web") return "web";
   const match = path?.match(/^\/demos\/([^/]+)$/);
   return match && SOLUCIONES.some(s => s.id === match[1]) ? match[1] : null;
@@ -31,8 +31,8 @@ const allChoices = (): GuideChoice[] => SOLUTIONS.map(s => ({ label: s.title, as
 
 export const GUIDE_TOURS: Record<string, TourStep[]> = {
   home: [
-    { title:"Encuentra tu misión", tip:"Empieza por el problema que deseas resolver: vender en línea, responder mensajes, organizar citas o simplificar tu operación." },
-    { title:"Mira una microhistoria", tip:"Elige «Ver historia» en una tarjeta. En unos segundos verás el problema, la solución y su impacto en el negocio." },
+    { title:"Encuentra tu solución", tip:"Empieza por el problema que deseas resolver: vender en línea, responder mensajes, organizar citas o simplificar tu operación." },
+    { title:"Mira una explicación", tip:"Elige «Ver explicación» en una tarjeta. En unos segundos verás el problema, la solución y su impacto en el negocio." },
     { title:"Pruébala tú mismo", tip:"Pulsa «Probar demo» para descubrir los flujos y seguir mi guía paso a paso. Después podemos ver qué conviene adaptar a tu empresa." },
   ],
   web: [
@@ -66,7 +66,7 @@ export const GUIDE_TOURS: Record<string, TourStep[]> = {
     { title:"Atiende las excepciones", tip:"Revisa los avisos para Compras y Almacén. Las excepciones quedan visibles para que tu equipo se enfoque en ellas." },
   ],
   sistema: [
-    { title:"Entra en la operación", tip:"Explora Dirección y cambia al perfil de Almacén. En «Mis misiones», prueba un conteo de inventario de un pasillo ficticio." },
+    { title:"Entra en la operación", tip:"Explora Dirección y cambia al perfil de Almacén. En «Mis actividades», prueba un conteo de inventario de un pasillo ficticio." },
     { title:"Conecta las áreas", tip:"Cambia al perfil de Supervisor para revisar el reporte y luego a Ventas para crear una cotización de ejemplo." },
     { title:"Observa el panorama general", tip:"Regresa al perfil de Dirección; revisa los indicadores y pregunta algo al asistente del sistema. Cada perfil usa los datos de la misma operación." },
   ],
@@ -116,7 +116,7 @@ export function guideReply(input: string, route: string, lastOffer?: string): Gu
   if (/\b(diagnostico|asesor humano|persona real|hablar con alguien|hablar con una persona|hablar con un humano|hablar con un asesor|contactar|contacto|cotizame|quiero cotizar|asesoria)\b/.test(q)) return {text:"El siguiente paso sería un diagnóstico gratuito de 30 minutos. El equipo revisa tu operación y define contigo alcance, tiempos y cotización. Puedes abrir WhatsApp con un mensaje preparado; tú decides si lo envías.",offer:id,choices:[id&&id!=="web"?{label:"Consultar esta solución ↗",href:waLink(buscarSolucion(id)!.whatsapp),external:true}:DIAGNOSTICO,DIAGNOSTICO].filter((c,i,a)=>a.findIndex(x=>x.label===c.label)===i)};
   if (/\b(marketing|ugc|seo|sem|redaccion|videos|video publicitario|aplicacion movil|aplicaciones moviles|app movil|apps moviles|anuncios|publicidad)\b/.test(q) && !/\b(ver video|ver videos|historia|historias animadas)\b/.test(q)) return {text:"Podemos revisar ese tipo de proyecto con el equipo. No hay un paquete de esa categoría publicado en este catálogo, así que prefiero no inventarte precio, plazo ni alcance. Cuéntanos qué necesitas en el diagnóstico.",choices:[DIAGNOSTICO]};
   if (/\b(todas las soluciones|todos los servicios|servicios ofrecen|que servicios hacen|que servicios tienen|que servicios ofrecen|que ofrecen|que venden|catalogo completo|todas las opciones|ver soluciones)\b/.test(q)) return {text:"Estas son las siete soluciones publicadas. Selecciona la que se parezca a tu necesidad; te explico cómo trabaja y qué puedes probar.",choices:allChoices()};
-  if ((/\b(opciones de operacion|organizar mi operacion|no se que necesito|por donde empiezo)\b/.test(q)) || (/\b(que me recomiendas|que solucion necesito|cual conviene)\b/.test(q) && !explicit)) return {text:"Yo empezaría por el cuello de botella: ¿mensajes que se pierden, citas, alumnos y cobros, pendientes del equipo, capturas repetitivas, inventario o presencia web? Elige uno, y nos enfocamos en la misión correcta.",choices:allChoices()};
+  if ((/\b(opciones de operacion|organizar mi operacion|no se que necesito|por donde empiezo)\b/.test(q)) || (/\b(que me recomiendas|que solucion necesito|cual conviene)\b/.test(q) && !explicit)) return {text:"Yo empezaría por el cuello de botella: ¿mensajes que se pierden, citas, alumnos y cobros, pendientes del equipo, capturas repetitivas, inventario o presencia web? Elige uno, y nos enfocamos en la solución adecuada.",choices:allChoices()};
   if (/\b(no quiero pagar mensualidad|sin mensualidad|sin costo mensual|solo pago unico|pago unico)\b/.test(q) && !explicit) return {text:`El catálogo indica que ${offerName("tablero")} cuesta ${price("tablero")}\n\n${offerName("procesos")}: ${buscarSolucion("procesos")!.precio}; ${buscarSolucion("procesos")!.notaPrecio}. ${IVA}`,choices:[viewStory("tablero"),{label:"Ver automatización de procesos",href:offerRoute("procesos")},DIAGNOSTICO]};
   if (/\b(iva|facturacion|factura fiscal|pueden facturar|necesito factura)\b/.test(q)) return {text:IVA,offer:explicit==="procesos"?undefined:id,choices:[DIAGNOSTICO]};
   if (/\b(integra|integrar|integracion|conecta|conectar|conectan|compatible|compatibilidad|sincroniza|sincronizar)\b/.test(q) && /\b(shopify|salesforce|sap|odoo|oracle|quickbooks|mercado libre|amazon|dropi|stripe|paypal|mercadopago|google calendar|outlook|hubspot|contpaqi|zoho|wordpress)\b/.test(q)) return {offer:id,text:"No veo esa conexión específica confirmada en el alcance publicado. Revisemos qué datos deben sincronizarse y si la integración es viable antes de comprometerla.",choices:id?[viewStory(id),DIAGNOSTICO]:[DIAGNOSTICO]};

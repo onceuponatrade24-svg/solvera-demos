@@ -57,7 +57,7 @@ function beside(r:Highlight|null):{position:Point;point:Direction}{
   return{position:{x:clamp(x,8,w-s-8),y:clamp(y,8,h-s*1.12-52)},point};
 }
 
-export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:boolean;onChat:()=>void}){
+export function SolverinWalk({context,chatOpen,onChat,professional=false}:{context:string;chatOpen:boolean;onChat:()=>void;professional?:boolean}){
   const router=useRouter();
   const steps=TOURS[context]??TOURS.home;
   const [mode,setMode]=useState<Mode>("welcome");
@@ -106,6 +106,8 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
   const move=useCallback((p:Point)=>{setArrived(false);setPointing("front");setGoal({...p,serial:++serial.current});},[]);
   const beginSpeech=useCallback((key:string,useSound=soundRef.current)=>{
     const clip=CLIPS[key];if(!clip)return;
+    // Until the professional narration is published, never speak legacy mission phrases.
+    if(professional&&clip.cues.some(c=>/misi[oó]n/i.test(c.text)))useSound=false;
     audio.current?.pause();const stamp=++serial.current;
     speech.current={key,serial:stamp,duration:clip.duration,elapsed:0,attempted:useSound,audioOk:false,waiting:useSound,waitingAt:performance.now(),last:performance.now(),finished:false};
     setCaption("");setSpeaking(false);setAudioBlocked(false);
@@ -115,13 +117,13 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
       void p.play().then(()=>{if(speech.current?.serial===stamp){speech.current.audioOk=true;speech.current.waiting=false;}}).catch(()=>{if(speech.current?.serial===stamp){speech.current.waiting=false;setAudioBlocked(true);}});
     }
     setSpeechSerial(stamp);
-  },[]);
+  },[professional]);
   const startTour=useCallback((withVoice=true,whole=context==="home")=>{
     stopSpeech();setPaused(false);pausedRef.current=false;setIndex(0);indexRef.current=0;setSound(withVoice);soundRef.current=withVoice;setFull(whole);fullRef.current=whole;setCheer(false);setHighlight(null);setReady(true);setMode("intro");paroleStarted.current="";
     beginSpeech("intro",withVoice);
     move(dock(0));
   },[beginSpeech,context,move,stopSpeech]);
-  const toIdle=useCallback(()=>{stopSpeech();setMode("idle");setPaused(false);pausedRef.current=false;setFull(false);setHighlight(null);setCheer(false);target.current=null;move(dock(0));},[move,stopSpeech]);
+  const toIdle=useCallback(()=>{stopSpeech();setMode(professional?"hidden":"idle");setPaused(false);pausedRef.current=false;setFull(false);setHighlight(null);setCheer(false);target.current=null;move(dock(0));},[move,stopSpeech,professional]);
   const enterStep=useCallback((n:number)=>{stopSpeech();setHighlight(null);setIndex(n);indexRef.current=n;setMode("tour");paroleStarted.current="";setArrived(false);},[stopSpeech]);
   const advance=useCallback(()=>{
     if(modeRef.current!=="tour"||pausedRef.current)return;
@@ -139,9 +141,10 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
     const initial=dock(0);position.current={x:-size()*.28,y:initial.y};
     if(actor.current)actor.current.style.transform=`translate3d(${position.current.x}px,${position.current.y}px,0)`;
     if(handoff?.route===context){setSound(handoff.sound);soundRef.current=handoff.sound;setFull(handoff.full);fullRef.current=handoff.full;setMode("tour");setArrived(false);}
+    else if(professional){setSound(false);soundRef.current=false;setFull(false);fullRef.current=false;setMode("hidden");position.current=initial;}
     else{setSound(false);soundRef.current=false;setFull(false);fullRef.current=false;setMode("welcome");paroleStarted.current="welcome";move(initial);beginSpeech("intro",false);}
     return()=>{stopSpeech();if(cheerTimer.current)clearTimeout(cheerTimer.current);};
-  },[context,move,stopSpeech,beginSpeech]);
+  },[context,move,stopSpeech,beginSpeech,professional]);
 
   // The image doesn't chase the mouse. Velocity and heading follow the character's own planned destinations.
   useEffect(()=>{
@@ -176,10 +179,10 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
 
   // Independent wandering: on idle pages, walk along the edges, turn, stop and look at the visitor.
   useEffect(()=>{
-    if(mode!=="idle"||chatOpen||paused)return;
+    if(professional||mode!=="idle"||chatOpen||paused)return;
     const timer=window.setInterval(()=>{if(!pausedRef.current&&!openRef.current&&!walkRef.current){roamIndex.current++;move(dock(roamIndex.current));}},11000);
     return()=>clearInterval(timer);
-  },[mode,chatOpen,paused,move]);
+  },[mode,chatOpen,paused,move,professional]);
   useEffect(()=>{
     const resize=()=>{
       if(modeRef.current==="tour"&&target.current){
@@ -207,12 +210,12 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
     const interact=(ev:Event)=>{
       const hit=ev.target instanceof Element?ev.target.closest("button,a,input,select,textarea,[role='tab']"):null;
       if(hit&&target.current?.contains(hit)&&!(hit instanceof HTMLButtonElement&&hit.disabled)){
-        setCheer(true);if(cheerTimer.current)clearTimeout(cheerTimer.current);cheerTimer.current=window.setTimeout(()=>setCheer(false),1700);
+        if(!professional)setCheer(true);if(cheerTimer.current)clearTimeout(cheerTimer.current);cheerTimer.current=window.setTimeout(()=>setCheer(false),1700);
       }
     };
     document.addEventListener("click",interact,true);document.addEventListener("change",interact,true);
     return()=>{cancelled=true;clearTimeout(settle);window.removeEventListener("scroll",onScroll);document.removeEventListener("click",interact,true);document.removeEventListener("change",interact,true);};
-  },[mode,index,context,step.selector,chatOpen,move]);
+  },[mode,index,context,step.selector,chatOpen,move,professional]);
 
   useEffect(()=>{
     if(mode!=="tour"||!arrived||paused||chatOpen)return;
@@ -240,7 +243,7 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
       else if(soundRef.current&&s.waiting&&now-s.waitingAt<5000){/* wait for the spoken phrase to actually load */}
       else{if(s.waiting){s.waiting=false;a?.pause();setAudioBlocked(true);}s.elapsed+=dt;}
       const cue=clip.cues.find(c=>s.elapsed>=c.start&&s.elapsed<c.end);
-      const msg=cue?.text??"";setCaption(old=>old===msg?old:msg);
+      const msg=professional?(cue?.text??"").replace(/¡Misión cumplida! /i,"").replace(/convertir tu problema en una misión/i,"entender qué necesita tu negocio").replace(/una misión/gi,"una solución").replace(/tu misión/gi,"tu solución"):cue?.text??"";setCaption(old=>old===msg?old:msg);
       if(msg)setLastCaption(old=>old===msg?old:msg);
       setSpeaking(!!msg);
       if(s.elapsed>=clip.duration+.08|| (soundRef.current&&s.audioOk&&a?.ended)){
@@ -253,7 +256,7 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
           const wait=steps[indexRef.current]?.wait?4200:1300;
           skipTimer.current=window.setTimeout(()=>{if(!pausedRef.current&&!openRef.current)advance();},wait);
         }else if(m==="outro"){
-          setMode("done");setCheer(false);
+          setMode(professional?"hidden":"done");setCheer(false);
           if(fullRef.current&&nextMission)nextTimer.current=window.setTimeout(()=>{if(!pausedRef.current&&!openRef.current)goNext();},2700);
         }
         return;
@@ -261,33 +264,33 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
       raf=requestAnimationFrame(tick);
     };
     raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf);
-  },[speechSerial,advance,enterStep,steps,nextMission,goNext]);
+  },[speechSerial,advance,enterStep,steps,nextMission,goNext,professional]);
 
   const pause=useCallback(()=>{
     setPaused(true);pausedRef.current=true;audio.current?.pause();setSpeaking(false);clearTimers();
   },[clearTimers]);
   const resume=useCallback(()=>{
     setPaused(false);pausedRef.current=false;
-    const s=speech.current;if(s&&soundRef.current&&audio.current){const p=audio.current;try{p.currentTime=s.elapsed;}catch{}void p.play().then(()=>{if(speech.current===s){s.audioOk=true;s.waiting=false;}}).catch(()=>{if(speech.current===s)s.waiting=false;setAudioBlocked(true);});}
+    const s=speech.current;if(s&&soundRef.current&&audio.current&&(!professional||!CLIPS[s.key]?.cues.some(c=>/misi[oó]n/i.test(c.text)))){const p=audio.current;try{p.currentTime=s.elapsed;}catch{}void p.play().then(()=>{if(speech.current===s){s.audioOk=true;s.waiting=false;}}).catch(()=>{if(speech.current===s)s.waiting=false;setAudioBlocked(true);});}
     else if(modeRef.current==="tour"&&paroleStarted.current){skipTimer.current=window.setTimeout(advance,1200);}
     else if(modeRef.current==="done"&&fullRef.current&&nextMission){nextTimer.current=window.setTimeout(goNext,2000);}
-  },[advance,goNext,nextMission]);
+  },[advance,goNext,nextMission,professional]);
   const toggleVoice=()=>{
     const on=!sound;setSound(on);soundRef.current=on;const s=speech.current,p=audio.current;
     if(!p)return;if(!on){p.pause();if(s){s.audioOk=false;s.waiting=false;}return;}
-    if(s){s.waiting=true;s.waitingAt=performance.now();p.src="/world/cinematico/"+s.key+".mp3?v=chatterbox-20261230";try{p.currentTime=s.elapsed;}catch{}void p.play().then(()=>{if(speech.current===s){s.audioOk=true;s.waiting=false;}}).catch(()=>{if(speech.current===s)s.waiting=false;setAudioBlocked(true);});}
+    if(s){if(professional&&CLIPS[s.key]?.cues.some(c=>/misi[oó]n/i.test(c.text)))return;s.waiting=true;s.waitingAt=performance.now();p.src="/world/cinematico/"+s.key+".mp3?v=chatterbox-20261230";try{p.currentTime=s.elapsed;}catch{}void p.play().then(()=>{if(speech.current===s){s.audioOk=true;s.waiting=false;}}).catch(()=>{if(speech.current===s)s.waiting=false;setAudioBlocked(true);});}
     else if(mode==="idle"||mode==="welcome"){startTour(true,context==="home");}
   };
   const openChat=()=>{pause();onChat();};
   useEffect(()=>{
-    const begin=()=>startTour(true,context==="home");const stop=()=>{pause();};
+    const begin=()=>startTour(true,!professional&&context==="home");const stop=()=>{pause();};
     window.addEventListener("solverin:tour-start",begin);window.addEventListener("solverin:pause",stop);
     return()=>{window.removeEventListener("solverin:tour-start",begin);window.removeEventListener("solverin:pause",stop);};
-  },[context,startTour,pause]);
+  },[context,startTour,pause,professional]);
   useEffect(()=>{if(chatOpen)pause();},[chatOpen,pause]);
   useEffect(()=>{const handle=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!chatOpen&&modeRef.current!=="idle")toIdle();};window.addEventListener("keydown",handle);return()=>window.removeEventListener("keydown",handle);},[chatOpen,toIdle]);
 
-  const mood:SolverinMood=cheer||mode==="outro"||mode==="done"?"celebrate":mode==="tour"?step.mood:mode==="idle"&&roamIndex.current%2?"curious":"happy";
+  const mood:SolverinMood=!professional&&(cheer||mode==="outro"||mode==="done")?"celebrate":mode==="tour"?(professional&&step.mood==="excited"?"happy":step.mood):mode==="idle"&&roamIndex.current%2?"curious":"happy";
   const active=mode==="intro"||mode==="tour"||mode==="outro"||(mode==="done"&&full&&!!nextMission);
   const point=mode==="tour"&&arrived&&pointing!=="front"?pointing:"none";
   const actorStyle={transform:`translate3d(${position.current.x}px,${position.current.y}px,0)`};
@@ -299,7 +302,7 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
         <button type="button" className="sv-cine-character" aria-label="Pregúntale a Solverín" onClick={openChat}>
           <Solverin3D mood={mood} walking={walking&&!paused} pointing={point} speaking={speaking&&!paused} direction={walking?direction:(point!=="none"?point:"front")}/>
         </button>
-        {cheer&&<span className="sv-cine-cheer" aria-live="polite">¡Bien!</span>}
+        {cheer&&!professional&&<span className="sv-cine-cheer" aria-live="polite">¡Bien!</span>}
         <span className="sv-cine-name">Solverín</span>
       </div>
       <div className={"sv-cine-caption"+(caption?" sv-caption-visible":"")} aria-live="polite"><span key={lastCaption}>{lastCaption}</span></div>
@@ -309,6 +312,6 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
       </div>
       {mode==="done"&&!active&&nextMission&&<button type="button" className="sv-cine-next" onClick={()=>{pausedRef.current=false;goNext();}}>Siguiente demo ↗</button>}
     </div>}
-    {ready&&!chatOpen&&mode==="hidden"&&<button type="button" className="sv-cine-unhide" onClick={()=>{setMode("welcome");paroleStarted.current="";move(dock(0));}}>Solverín ↗</button>}
+    {ready&&!chatOpen&&mode==="hidden"&&<button type="button" className="sv-cine-unhide" onClick={()=>{if(professional){onChat();return;}setMode("welcome");paroleStarted.current="";move(dock(0));}}>{professional?"Pregúntale a Solverín":"Solverín ↗"}</button>}
   </>;
 }

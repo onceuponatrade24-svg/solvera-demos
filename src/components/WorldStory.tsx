@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import type { Mission } from "@/data/world";
 
-export function StoryButton({ mission, title, className = "" }: { mission: Mission; title: string; className?: string }) {
+export function StoryButton({ mission, title, className = "", social = false }: { mission: Mission; title: string; className?: string; social?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState(false);
@@ -26,8 +26,8 @@ export function StoryButton({ mission, title, className = "" }: { mission: Missi
     dialog.current?.close();
   };
   return <>
-    <button type="button" className={className || "world-story-btn"} onClick={open} aria-label={`Ver historia: ${title}`}>
-      <span aria-hidden="true" className="world-play-small">▶</span> Ver historia
+    <button type="button" className={className || "world-story-btn"} onClick={open} aria-label={`Ver ${social ? "historia" : "explicación"}: ${title}`}>
+      <span aria-hidden="true" className="world-play-small">▶</span> {social?"Ver historia":"Ver explicación"}
     </button>
     <dialog ref={dialog} className="world-dialog" aria-labelledby={`story-title-${mission.id}`} onClose={() => {
       const player = video.current;
@@ -36,7 +36,7 @@ export function StoryButton({ mission, title, className = "" }: { mission: Missi
       setLoaded(false);
     }} onClick={e => { if (e.target === dialog.current) close(); }}>
       <div className="world-dialog-inner">
-        <div className="world-dialog-top"><span>HISTORIA {mission.number} / 07</span><button type="button" onClick={close} autoFocus aria-label="Cerrar historia">×</button></div>
+        <div className="world-dialog-top"><span>{social?"HISTORIA":"CASO DE USO"} {mission.number}</span><button type="button" onClick={close} autoFocus aria-label="Cerrar historia">×</button></div>
         <h2 id={`story-title-${mission.id}`}>{title}</h2>
         <div className="world-voice-label"><span aria-hidden="true">◖))</span> Narración en español · subtítulos disponibles</div>
         <video ref={video} poster={mission.poster} controls playsInline preload="none" hidden={error} onError={() => setError(true)} aria-label={`Historia animada y narrada de ${title}`}>
@@ -54,11 +54,11 @@ export function StoryFeature({ mission, title }: { mission: Mission; title: stri
   return <section className="world-feature" aria-labelledby={`feature-${mission.id}`}>
     <div className="world-feature-art">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={mission.poster} alt={`Ilustración de la historia: ${title}`} loading="lazy" />
-      <span className="world-feature-tag">DEMO WORLD · {mission.number}</span>
+      <img src={`/world/pro/${mission.id}-card.webp`} alt={`Ilustración de la solución: ${title}`} loading="lazy" />
+      <span className="world-feature-tag">SOLUCIÓN · {mission.number}</span>
     </div>
     <div className="world-feature-copy">
-      <span className="world-kicker">MICROHISTORIA · {mission.category}</span>
+      <span className="world-kicker">CASO DE USO · {mission.category}</span>
       <h2 id={`feature-${mission.id}`}>{mission.hook}</h2>
       <p>{mission.situation} <strong>{mission.outcome}</strong></p>
       <ol>{mission.beats.map((beat,i)=><li key={beat}><span>0{i+1}</span>{beat}</li>)}</ol>
