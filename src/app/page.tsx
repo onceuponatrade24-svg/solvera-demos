@@ -12,8 +12,8 @@ import "./professional.css";
 
 export const metadata: Metadata = {
   title: "Inteligencia artificial y automatización · Solvera Labs",
-  description: "Soluciones de inteligencia artificial, automatización y desarrollo digital para empresas. Explora demos interactivas antes de decidir.",
-  ...professionalShare("Inteligencia artificial para tu negocio · Solvera Labs", "Creamos asistentes con IA, automatización de procesos, páginas web y sistemas a la medida. Explora nuestras soluciones."),
+  description: "Inteligencia artificial para tu negocio. Soluciones y automatizaciones empresariales a la medida. Explora nuestras demos interactivas.",
+  ...professionalShare("Inteligencia artificial para tu negocio · Solvera Labs", "Soluciones y automatizaciones empresariales a la medida: asistentes con IA, páginas web, procesos y sistemas conectados."),
 };
 
 export default function Inicio() {
@@ -31,9 +31,9 @@ export default function Inicio() {
           </header>
           <section className="world-hero">
             <div className="world-hero-copy">
-              <div className="world-kicker"><span className="world-dot"/> IA Y AUTOMATIZACIÓN PARA EMPRESAS</div>
+              <div className="world-kicker"><span className="world-dot"/> SOLUCIONES Y AUTOMATIZACIONES EMPRESARIALES</div>
               <h1>Inteligencia artificial <span className="gradtxt">para tu negocio.</span></h1>
-              <p>Creamos asistentes con IA, automatizaciones, páginas web y sistemas a la medida. Descubre cómo puedes mejorar la atención, reducir tareas repetitivas y conectar tu operación.</p>
+              <p>Soluciones y automatizaciones empresariales a la medida. Creamos asistentes con IA, páginas web y sistemas conectados para mejorar la atención, reducir tareas repetitivas y simplificar tu operación.</p>
               <div className="world-hero-actions">
                 <a className="world-cta" href="#soluciones">Explorar soluciones ↓</a>
                 <a className="world-secondary" href={waLink(MENSAJE_DIAGNOSTICO)} target="_blank" rel="noopener">Diagnóstico gratuito ↗</a>
