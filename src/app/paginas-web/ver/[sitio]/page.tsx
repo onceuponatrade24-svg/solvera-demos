@@ -1,3 +1,4 @@
+import { professionalShare } from "@/data/professional-share";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CLIENTES, MUESTRAS, buscarSitio } from "@/data/portafolio";
@@ -12,7 +13,7 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const s = buscarSitio((await params).sitio);
-  return s ? { title: `${s.nombre} · Páginas web Solvera Labs` } : {};
+  return s ? { title: `${s.nombre} · Páginas web Solvera Labs`, ...professionalShare(`${s.nombre} · Páginas web Solvera Labs`, "Explora esta página del portafolio de Solvera Labs.", `/paginas-web/ver/${s.id}`) } : {};
 }
 
 export default async function VerSitio({ params }: { params: Params }) {

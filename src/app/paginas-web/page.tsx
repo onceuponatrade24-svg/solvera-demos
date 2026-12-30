@@ -1,3 +1,4 @@
+import { professionalShare } from "@/data/professional-share";
 import { StoryFeature } from "@/components/WorldStory";
 import { getProfessionalStory } from "@/data/world";
 import type { Metadata } from "next";
@@ -11,6 +12,7 @@ import { waLink } from "@/lib/whatsapp";
 export const metadata: Metadata = {
   title: "Páginas web y tiendas en línea · Demos Solvera Labs",
   description: "Páginas de clientes en operación y muestras por giro, con paquetes y precios.",
+  ...professionalShare("Páginas web y tiendas en línea · Demos Solvera Labs", "Páginas de clientes en operación y muestras por giro, con paquetes y precios.", "/paginas-web"),
 };
 
 const MENSAJE = "Hola, vi el portafolio de páginas web de Solvera Labs y quiero informes";

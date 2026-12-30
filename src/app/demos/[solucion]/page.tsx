@@ -1,3 +1,4 @@
+import { professionalShare } from "@/data/professional-share";
 import { StoryFeature } from "@/components/WorldStory";
 import { getProfessionalStory } from "@/data/world";
 import { VideoDemo } from "@/components/VideoDemo";
@@ -20,7 +21,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const s = buscarSolucion((await params).solucion);
   if (!s) return {};
-  return { title: `${s.nombre} · Demos Solvera Labs`, description: s.frase };
+  return { title: `${s.nombre} · Demos Solvera Labs`, description: s.frase, ...professionalShare(`${s.nombre} · Demos Solvera Labs`, s.frase, `/demos/${s.id}`) };
 }
 
 const H4 = "mb-2 text-xs font-bold uppercase tracking-[0.18em] text-solar";
