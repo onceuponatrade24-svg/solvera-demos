@@ -155,7 +155,7 @@ export default function Procesos({ narrar }: DemoProps) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {/* Paso 1: fuentes */}
-      <section className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-3xl border border-line bg-white p-3 sm:p-4">
+      <section data-solverin="procesos-fuentes" className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-3xl border border-line bg-white p-3 sm:p-4">
         <Paso n={1} titulo="De dónde sale la información" sub="El sistema revisa estas fuentes solo, varias veces al día." />
         <div className="grid grid-cols-3 gap-2" role="tablist">
           {FUENTES.map((x) => {
@@ -214,7 +214,7 @@ export default function Procesos({ narrar }: DemoProps) {
       </section>
 
       {/* Paso 2: reglas */}
-      <section className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-3xl border border-line bg-white p-3 sm:p-4">
+      <section data-solverin="procesos-reglas" className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-3xl border border-line bg-white p-3 sm:p-4">
         <Paso n={2} titulo="Las reglas de tu empresa" sub="Con esto se calcula la llegada tentativa. Muévelas y mira cómo cambian las fechas." />
         <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
           <Regla etiqueta="Tránsito nacional" valor={reglas.nacional} max={10} on={(v) => cambiarRegla("nacional", v)} />
@@ -229,7 +229,7 @@ export default function Procesos({ narrar }: DemoProps) {
       </section>
 
       {/* Paso 3: archivo */}
-      <section className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-3xl border border-line bg-white p-3 sm:p-4">
+      <section data-solverin="procesos-arribos" className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-3xl border border-line bg-white p-3 sm:p-4">
         <Paso n={3} titulo="Archivo de arribos" sub="Se llena solo y se ordena: primero lo que hay que revisar." />
         {archivo.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-line p-5 text-center text-sm text-muted">

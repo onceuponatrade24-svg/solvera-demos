@@ -333,7 +333,7 @@ export default function Asistente({ narrar }: DemoProps) {
         </div>
 
         {/* Lo que ve el negocio */}
-        <div className="grid content-start gap-3 rounded-[20px] bg-peach p-5 text-[0.88rem]">
+        <div data-solverin="asistente-insights" className="grid content-start gap-3 rounded-[20px] bg-peach p-5 text-[0.88rem]">
           <b className="font-extrabold">Lo que ve el negocio</b>
           <div className={fila}>
             <span className="text-muted">Canal</span>

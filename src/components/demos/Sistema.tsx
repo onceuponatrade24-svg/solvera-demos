@@ -285,7 +285,7 @@ export default function Sistema({ narrar }: DemoProps) {
       <aside className="hidden flex-col border-r border-[var(--line)] p-3 md:flex">
         <Logo />
         <p className="mb-1.5 mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--mu)]">{perfil.app}</p>
-        <nav className="grid gap-1">
+        <nav data-solverin="sistema-modulos" className="grid gap-1">
           {mods.map((m) => (
             <button
               key={m}
@@ -335,7 +335,7 @@ export default function Sistema({ narrar }: DemoProps) {
             <button
               type="button"
               onClick={() => setElegirPerfil((v) => !v)}
-              aria-expanded={elegirPerfil}
+              aria-expanded={elegirPerfil} data-solverin="sistema-perfil"
               className="rounded-full border border-[#ff7a00] px-2.5 py-1 text-[11px] font-bold text-[#ff7a00]"
             >
               Cambiar perfil ⇄
@@ -369,7 +369,7 @@ export default function Sistema({ narrar }: DemoProps) {
         )}
 
         {/* Pestañas (celular) */}
-        <nav className="flex gap-1.5 overflow-x-auto border-b border-[var(--line)] px-3 py-2 md:hidden" aria-label="Módulos">
+        <nav className="flex gap-1.5 overflow-x-auto border-b border-[var(--line)] px-3 py-2 md:hidden" aria-label="Módulos" data-solverin="sistema-modulos">
           {mods.map((m) => (
             <button
               key={m}
@@ -562,7 +562,7 @@ export default function Sistema({ narrar }: DemoProps) {
           if (!asistente) narrar("El asistente contesta con los datos de este momento y solo con lo que este perfil puede ver.");
         }}
         aria-expanded={asistente}
-        aria-label="Asistente"
+        aria-label="Asistente" data-solverin="sistema-asistente"
         className="absolute bottom-3 right-3 z-20 grid h-12 w-12 place-items-center rounded-full bg-[#ff7a00] text-xl text-white shadow-[0_10px_24px_-8px_#ff7a00] ring-2 ring-amber-300/60"
       >
         🎙
