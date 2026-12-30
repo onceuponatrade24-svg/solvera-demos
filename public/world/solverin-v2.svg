@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 188" role="img" aria-label="Solverín, el logo de Solvera Labs con brazos y piernas de caricatura" fill="none">
+  <defs>
+    <linearGradient id="limb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb800"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+    <linearGradient id="glove" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#e8cda7"/></linearGradient>
+    <linearGradient id="shoe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb800"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+  </defs>
+  <ellipse cx="91" cy="175" rx="58" ry="5.5" fill="#0b0b0b" opacity=".44"/>
+  <!-- Rubber-hose arms and legs behind the exact brand symbol: no torso, head shell or antenna. -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M41 91C30 99 21 104 16 92L12 80M136 86C147 94 158 82 160 66L162 52" stroke="#6a2d08" stroke-width="11"/>
+    <path d="M41 91C30 99 21 104 16 92L12 80M136 86C147 94 158 82 160 66L162 52" stroke="url(#limb)" stroke-width="7.5"/>
+    <path d="M62 116c-3 19-9 33-7 47M113 116c4 19 12 32 13 47" stroke="#6a2d08" stroke-width="11"/>
+    <path d="M62 116c-3 19-9 33-7 47M113 116c4 19 12 32 13 47" stroke="url(#limb)" stroke-width="7.5"/>
+    <!-- Gloved hands: one on the hip, one waving. -->
+    <path d="M12 82c-6-2-9-7-9-12 0-3 3-5 6-3l2 2-1-9c-.4-4 4-5 6-1l3 10h4c5 0 7 3 6 7l-2 5c-2 3-8 4-12 2Z" fill="url(#glove)" stroke="#502d16" stroke-width="2.2"/>
+    <path d="M158 53c-5-5-7-10-6-16l2-7c1-3 5-3 5 1l-1 8 6-13c1-3 5-2 5 1l-4 13 7-8c3-3 6 0 4 3l-7 11c4-1 8 2 5 6l-6 6c-3 3-8 2-10-5Z" fill="url(#glove)" stroke="#502d16" stroke-width="2.2"/>
+    <path d="M158 42l7 4m-2-8 5 4M19 72l6 1m-8 4 7 1" stroke="#bc8756" stroke-width="1.5"/>
+    <!-- Two chunky sneakers, orange brand accents. -->
+    <path d="M55 156c-5 2-11 5-18 7-5 2-7 6-7 10 6 5 23 5 34 2 3-5 3-11-1-15Z" fill="url(#shoe)" stroke="#502d16" stroke-width="2.4"/>
+    <path d="M126 156c5 2 11 5 18 7 5 2 7 6 7 10-6 5-23 5-34 2-3-5-3-11 1-15Z" fill="url(#shoe)" stroke="#502d16" stroke-width="2.4"/>
+    <path d="M31 171c9 4 22 4 33 0v4c-10 3-27 3-34-2Zm119 0c-9 4-22 4-33 0v4c10 3 27 3 34-2Z" fill="#fff4dd" stroke="#502d16" stroke-width="1.2"/>
+    <path d="M44 163l9 3m-4-6 9 3m77 0-9 3m4-6-9 3" stroke="#fff4dd" stroke-width="1.7"/>
+  </g>
+  <!-- This is the original Solvera ring, unmodified; it IS Solverín's entire body. -->
+  <image x="20" y="6" width="140" height="140" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAJFBMVEVMaXH/aQD/aQD/aQD/ZgD/agD/agD/agD/aAD/awD/agD/bwCVv2gSAAAACnRSTlMA/Eh0DNibtybqBiv3FwAAAAlwSFlzAAALEgAACxIB0t1+/AAAAw1JREFUaIHtWdmS5SAIvaDGhf//3ynJ5ha3JFXTVTlPt00LAgci5Pf78OHDh78EefnHE8JRaB0IlVoLfE4JLoqIwJwrBohILfiEdCmUIwIACsQhL5BT4q4ZUliW7hyQOJcF+RWvw95TgYqcl+68guVcX2hbBEdq3lFG+9OzJK9An0/0psCrINJm8vj2FO9hD2dIGywDkJ0yQpALxTvnjoOaeB1cGJ9eLPHxnQtohIeHDiOCAHVBnl7eEdCISRQBKMzDDuTyXXDKnUTBw4gDbeQSnANS+2NVfDzgpdwFEY0iEh2IMrEOTMK7AgC2KCOndobjeQum6AEg2o8ofOkr+tDMBgDAF0+x7TfCl9dcRWcYUpI7Lx50XP4laigRrcNJMnMQAOnCRtSZEUBKjjMICC7oITIjOpiUGQCVUubL4agJqQFQpUZGuLYJyQ5wtko9Y+OSG6R7GUgpMbCxIaVSg0hJDkA7aIlPG7mQhLirRMaFtxFmTOx1HYkztCe2t7PG62STGPhfHK8t1VPFIehK/N/QLjNCiGvqmc4s6PTQL62/lW3YfZSq4dibNOdVro74HV2jkZiJ8S+Lcr+CPvlJhfyvFMhXXfRGkPFtmuLbiWaiqvVCqZBntHx710sjRUer2OLGVq65QQW1XxVbMEL5/1911F8iW//rD78MtY5m2c2ov3BwlW6X8UGExMWuOmrUkP7WnNxz+8E34kZ6Lt2OL8MIVaeevD2jkYMSsD4nMKWL/ZB827r8zo0RwnECNa7vM2OEDZJrQKsBAVomA2eOvKZqCwWT85yguYB6E9jdv163R8BtLBpWIg1PCYMOcGZiJHx3ExdvIrBKKWX5Z9IIjYY6mxY5X2KdIyLaft6ZGBWmRRugPKYYnhiVxjkNDA69hjXA4FBtzbH35JfDfImJoeA6FerUAMck6d5g9gLTg1kOBLVU3Bktr8NxqqngEnLrhSAFqyjq4NvTE18QFJeepPjw9eYB8Qxc/M1trUEMrknw0CeW4yOR4jMzHKhHPxKtkAZRMHB7MXz48OHDn8E/LyVOQQEzFdEAAAAASUVORK5CYII=" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAJFBMVEVMaXH/aQD/aQD/aQD/ZgD/agD/agD/agD/aAD/awD/agD/bwCVv2gSAAAACnRSTlMA/Eh0DNibtybqBiv3FwAAAAlwSFlzAAALEgAACxIB0t1+/AAAAw1JREFUaIHtWdmS5SAIvaDGhf//3ynJ5ha3JFXTVTlPt00LAgci5Pf78OHDh78EefnHE8JRaB0IlVoLfE4JLoqIwJwrBohILfiEdCmUIwIACsQhL5BT4q4ZUliW7hyQOJcF+RWvw95TgYqcl+68guVcX2hbBEdq3lFG+9OzJK9An0/0psCrINJm8vj2FO9hD2dIGywDkJ0yQpALxTvnjoOaeB1cGJ9eLPHxnQtohIeHDiOCAHVBnl7eEdCISRQBKMzDDuTyXXDKnUTBw4gDbeQSnANS+2NVfDzgpdwFEY0iEh2IMrEOTMK7AgC2KCOndobjeQum6AEg2o8ofOkr+tDMBgDAF0+x7TfCl9dcRWcYUpI7Lx50XP4laigRrcNJMnMQAOnCRtSZEUBKjjMICC7oITIjOpiUGQCVUubL4agJqQFQpUZGuLYJyQ5wtko9Y+OSG6R7GUgpMbCxIaVSg0hJDkA7aIlPG7mQhLirRMaFtxFmTOx1HYkztCe2t7PG62STGPhfHK8t1VPFIehK/N/QLjNCiGvqmc4s6PTQL62/lW3YfZSq4dibNOdVro74HV2jkZiJ8S+Lcr+CPvlJhfyvFMhXXfRGkPFtmuLbiWaiqvVCqZBntHx710sjRUer2OLGVq65QQW1XxVbMEL5/1911F8iW//rD78MtY5m2c2ov3BwlW6X8UGExMWuOmrUkP7WnNxz+8E34kZ6Lt2OL8MIVaeevD2jkYMSsD4nMKWL/ZB827r8zo0RwnECNa7vM2OEDZJrQKsBAVomA2eOvKZqCwWT85yguYB6E9jdv163R8BtLBpWIg1PCYMOcGZiJHx3ExdvIrBKKWX5Z9IIjYY6mxY5X2KdIyLaft6ZGBWmRRugPKYYnhiVxjkNDA69hjXA4FBtzbH35JfDfImJoeA6FerUAMck6d5g9gLTg1kOBLVU3Bktr8NxqqngEnLrhSAFqyjq4NvTE18QFJeepPjw9eYB8Qxc/M1trUEMrknw0CeW4yOR4jMzHKhHPxKtkAZRMHB7MXz48OHDn8E/LyVOQQEzFdEAAAAASUVORK5CYII=" />
+  <!-- Expressive face occupies the logo's negative center. -->
+  <g stroke="#402518" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M73 61q5-5 11-2m12 0q6-3 11 2" stroke="#fff4dd" stroke-width="2.8"/>
+    <ellipse cx="80.5" cy="75.5" rx="7" ry="11.3" fill="#fffaf0" stroke-width="2"/>
+    <ellipse cx="99.5" cy="75.5" rx="7" ry="11.3" fill="#fffaf0" stroke-width="2"/>
+    <ellipse cx="82.1" cy="77.2" rx="3" ry="5.3" fill="#271b15" stroke="none"/>
+    <ellipse cx="101.1" cy="77.2" rx="3" ry="5.3" fill="#271b15" stroke="none"/>
+    <circle cx="83" cy="74" r="1.1" fill="#fff" stroke="none"/><circle cx="102" cy="74" r="1.1" fill="#fff" stroke="none"/>
+    <path d="M81 91q9 9 19 0" stroke="#382015" stroke-width="5.8"/>
+    <path d="M81 91q9 9 19 0" stroke="#fff4dd" stroke-width="3"/>
+  </g>
+</svg>

@@ -13,7 +13,7 @@ type View = "chat" | "tour";
 export function SolverinAvatar({ className = "" }: { className?: string }) {
   // Use the same original, branded vector in every context.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/world/solverin.svg" alt="" aria-hidden="true" className={"solverin-avatar " + className} width={180} height={188} />;
+  return <img src="/world/solverin-v2.svg" alt="" aria-hidden="true" className={"solverin-avatar " + className} width={180} height={188} />;
 }
 
 /** Optional inline invitation for the homepage. The floating guide is mounted once in layout. */
