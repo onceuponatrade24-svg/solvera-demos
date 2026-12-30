@@ -1,17 +1,36 @@
-/* The character lives in the viewport, not inside the optional chat panel. */
-.sv-live-layer{position:fixed;inset:0;z-index:78;pointer-events:none;--sv-orange:#ff8a00;--sv-gold:#ffb800;--sv-ink:#fff4df;color:var(--sv-ink);font-family:inherit;line-height:1.4}
-.sv-live-layer *{box-sizing:border-box}
-.sv-roamer{position:absolute;top:0;left:0;pointer-events:auto;transition:transform .8s cubic-bezier(.25,.8,.25,1);will-change:transform;z-index:3;filter:drop-shadow(0 6px 9px #0009)}
-.sv-character-button{position:relative;width:100%;height:100%;padding:0;display:grid;place-items:center;background:transparent;border:0;cursor:pointer;overflow:visible;touch-action:manipulation}
-.sv-character-button:focus-visible,.sv-speech button:focus-visible,.sv-speech a:focus-visible{outline:2px solid #ffb800;outline-offset:3px}
-.sv-live-sprite{width:100%;height:100%;overflow:visible;transform-origin:center bottom;animation:sv-idle 3s ease-in-out infinite}
-.sv-character-name{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);border:1px solid #9a5519;color:#fff8ec;background:#181411f5;border-radius:999px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.02em;white-space:nowrap;display:flex;align-items:center;gap:4px;box-shadow:0 3px 9px #0009}
-.sv-character-name i{width:6px;height:6px;background:#7de0a7;border-radius:50%;box-shadow:0 0 8px #5be995}
+/* A real 3D mascot walks in the viewport, free of interface panels. */
+.sv-cine-layer{position:fixed;inset:0;z-index:78;pointer-events:none;--sv-orange:#ff8a00;--sv-gold:#ffb800;color:#fff4df;font-family:inherit;line-height:1.3}
+.sv-cine-layer *{box-sizing:border-box}
+.sv-cine-actor{position:absolute;left:0;top:0;width:174px;height:195px;pointer-events:none;will-change:transform;z-index:3}
+.sv-cine-character{position:relative;display:block;width:100%;height:100%;border:0;padding:0;background:transparent;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.sv-cine-character:focus-visible,.sv-cine-controls button:focus-visible,.sv-cine-next:focus-visible,.sv-cine-unhide:focus-visible{outline:2px solid #ffb800;outline-offset:3px;border-radius:12px}
+.sv-cine-character .sv-live-sprite{width:100%;height:100%;filter:drop-shadow(0 4px 7px #0009)}
+.sv-cine-name{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:11px;line-height:1.1;letter-spacing:.04em;font-weight:850;color:#fff0d3;text-shadow:0 2px 5px #000,0 0 6px #000;pointer-events:none}
+.sv-cine-cheer{position:absolute;top:1px;left:50%;transform:translateX(-50%);font-size:18px;line-height:1.2;color:#ffdc84;font-weight:900;text-shadow:0 1px 6px #000,0 0 12px #ff8a00;white-space:nowrap;animation:sv-cheer-in .3s ease-out}
+.sv-cine-highlight{position:fixed;border:2px solid #ff9b32;border-radius:12px;box-shadow:0 0 0 3px #ff8a001c,0 0 18px #ff8a0050;pointer-events:none;z-index:1;animation:sv-cine-glow 2s ease-in-out infinite alternate}
+.sv-cine-caption{position:absolute;left:50%;bottom:68px;transform:translate(-50%,8px);width:min(700px,calc(100dvw - 36px));text-align:center;opacity:0;pointer-events:none;z-index:5;transition:opacity .20s ease,transform .20s ease;filter:drop-shadow(0 2px 5px #0009)}
+.sv-cine-caption.sv-caption-visible{opacity:1;transform:translate(-50%,0)}
+.sv-cine-caption span{display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;background:linear-gradient(90deg,#111e,#15110fea);padding:3px 9px;border-radius:7px;font-size:clamp(15px,2.1vw,24px);font-weight:750;color:#fff4df;line-height:1.56;letter-spacing:-.015em;text-shadow:0 2px 5px #000;animation:sv-cue-in .16s ease-out}
+.sv-cine-controls{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));display:flex;align-items:center;gap:6px;pointer-events:auto;z-index:6;padding:4px 5px;border:1px solid #ff8a0035;border-radius:999px;background:#15120de8;box-shadow:0 5px 15px #0008;max-width:calc(100% - 20px)}
+.sv-cine-controls button,.sv-cine-next,.sv-cine-unhide{border:1px solid #78603b;color:#ffe4ae;background:#1d1711;border-radius:999px;min-height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:12px;padding:6px 10px;font-weight:850;line-height:1.2;cursor:pointer;touch-action:manipulation}
+.sv-cine-controls button:hover,.sv-cine-next:hover,.sv-cine-unhide:hover{background:#392511;border-color:#ff8a00}
+.sv-cine-controls .sv-cine-start{color:#171008;border-color:#ff8a00;background:linear-gradient(125deg,#ff8a00,#ffb800);min-width:118px;padding-inline:13px}
+.sv-cine-controls .sv-cine-start:hover{background:#ffb800}
+.sv-cine-status{color:#ffb86c;font-size:10px;white-space:nowrap;font-weight:800;padding:0 3px 0 6px}
+.sv-cine-sound-hint{position:absolute;right:8px;bottom:55px;background:#13110d;color:#ffce7b;padding:6px 10px;border-radius:8px;font-size:10px;white-space:nowrap;box-shadow:0 3px 10px #0008}
+.sv-cine-next{pointer-events:auto;position:absolute;right:18px;bottom:66px;z-index:5}
+.sv-cine-unhide{position:fixed;right:16px;bottom:16px;z-index:78}
+.solverin-root.sv-chat-only{z-index:79}
+.solverin-root.sv-chat-only .solverin-panel{position:fixed;right:18px;bottom:18px;max-height:calc(100dvh - 36px)}
+@keyframes sv-cine-glow{from{box-shadow:0 0 0 2px #ff8a001c,0 0 10px #ff8a0030}to{box-shadow:0 0 0 4px #ff8a002f,0 0 17px #ff8a0050}}
+@keyframes sv-cheer-in{from{opacity:0;transform:translate(-50%,12px) scale(.7)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes sv-cue-in{from{opacity:.2}to{opacity:1}}
+/* SVG fallback only: retains articulation if a device cannot create WebGL. */
+.sv-live-sprite{transform-origin:center bottom;animation:sv-idle 3s ease-in-out infinite}
 .sv-live-body,.sv-arm,.sv-leg,.sv-live-eyes,.sv-mouth{transform-box:view-box}
 .sv-arm-left{transform-origin:41px 91px}.sv-arm-right{transform-origin:136px 86px}
 .sv-leg-left{transform-origin:62px 116px}.sv-leg-right{transform-origin:113px 116px}
-.sv-walking{animation:none}
-.sv-walking .sv-live-body{animation:sv-step-bob .25s ease-in-out infinite alternate}
+.sv-walking{animation:none}.sv-walking .sv-live-body{animation:sv-step-bob .25s ease-in-out infinite alternate}
 .sv-walking .sv-leg-left,.sv-walking .sv-arm-right{animation:sv-swing .5s ease-in-out infinite alternate}
 .sv-walking .sv-leg-right,.sv-walking .sv-arm-left{animation:sv-swing .5s ease-in-out infinite alternate-reverse}
 .sv-live-eyes{transform-origin:90px 75px;animation:sv-blink 5s infinite}
@@ -21,29 +40,6 @@
 .sv-mood-excited .sv-sparkles,.sv-mood-celebrate .sv-sparkles{animation:sv-twinkle .8s ease-in-out infinite alternate;transform-origin:90px 90px}
 .sv-mood-celebrate{animation:sv-hop .48s ease-in-out 3}
 .sv-talking .sv-mouth{transform-origin:90px 94px;animation:sv-speak .27s ease-in-out infinite alternate}
-.sv-cheer{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#ffb800;color:#1c1100;font-weight:900;border-radius:999px;font-size:13px;padding:5px 14px;box-shadow:0 4px 16px #ff8a0090;white-space:nowrap}
-.sv-target{position:fixed;pointer-events:none;border:2px solid #ffad39;border-radius:13px;background:#ff8a000b;box-shadow:0 0 0 4px #ff8a002c,0 0 24px #ff8a0060;z-index:1;animation:sv-highlight 1.8s ease-in-out infinite alternate}
-.sv-pointer{position:absolute;inset:0;z-index:2;pointer-events:none;filter:drop-shadow(0 0 4px #ff8a00)}
-.sv-speech{position:absolute;z-index:4;background:linear-gradient(155deg,#261e16,#171513 66%);border:1px solid #8c5b29;border-radius:19px;padding:14px;box-shadow:0 14px 42px #000a,0 0 22px #ff8a0012;pointer-events:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;max-height:min(315px,calc(100dvh - 22px));overflow-y:auto;scrollbar-width:thin}
-.sv-speech-head{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#ffbc70;font-size:10px;font-weight:800;letter-spacing:.10em}
-.sv-speech-head span{display:flex;align-items:center;gap:6px}
-.sv-speech-head i{width:7px;height:7px;background:#ff8a00;border-radius:50%;box-shadow:0 0 9px #ff8a00}
-.sv-speech-head button{color:#f2e4d1;background:#ffffff0a;border-radius:8px;width:28px;height:28px;font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer}
-.sv-speech h3{font-size:19px;line-height:1.13;letter-spacing:-.025em;font-weight:900;color:#fff4df;margin:3px 0 7px}
-.sv-speech p{font-size:12.5px;font-weight:500;line-height:1.42;color:#d9cdbc;margin:0}
-.sv-fact{margin:10px 0 5px;border:1px solid #684421;background:#322414;border-radius:11px;padding:9px 10px;display:grid;gap:3px}
-.sv-fact b{font-weight:850;font-size:10px;color:#ffb800;letter-spacing:.05em}
-.sv-fact span{font-size:11.5px;line-height:1.4;color:#f1dfc9}
-.sv-progress{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#c9b59c;font-weight:750;margin:5px 0 8px}
-.sv-speech-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px}
-.sv-speech-actions button,.sv-speech-actions a{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:7px 10px;border:1px solid #674826;background:#201a14;color:#ffc77f;font-size:11px;font-weight:800;border-radius:9px;cursor:pointer;text-decoration:none;text-align:center;white-space:nowrap}
-.sv-speech-actions button:hover,.sv-speech-actions a:hover{background:#362519;border-color:#ff9b32}
-.sv-speech-actions button:disabled{opacity:.35;cursor:not-allowed}
-.sv-speech-actions .sv-primary{border-color:#ff8a00;background:linear-gradient(115deg,#ff8a00,#ffb800);color:#16100b;flex:1}
-.sv-speech-actions .sv-primary:hover{background:#ffb800}
-.sv-speech-small{max-height:225px}
-.solverin-root.sv-chat-only{z-index:79}
-.solverin-root.sv-chat-only .solverin-panel{position:fixed;right:18px;bottom:18px;max-height:calc(100dvh - 36px)}
 @keyframes sv-idle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(1deg)}}
 @keyframes sv-step-bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 @keyframes sv-swing{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
@@ -52,14 +48,14 @@
 @keyframes sv-twinkle{from{opacity:.35;transform:scale(.92)}to{opacity:1;transform:scale(1.05)}}
 @keyframes sv-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-15px) rotate(-3deg)}}
 @keyframes sv-speak{from{transform:scaleY(.72)}to{transform:scaleY(1.3)}}
-@keyframes sv-highlight{from{box-shadow:0 0 0 3px #ff8a002b,0 0 14px #ff8a0030}to{box-shadow:0 0 0 5px #ff8a0038,0 0 20px #ff8a0060}}
 @media(max-width:699px){
- .sv-speech{padding:11px;max-height:min(280px,calc(100dvh - 20px));border-radius:16px}
- .sv-speech h3{font-size:16px}.sv-speech p{font-size:12px}.sv-fact span{font-size:11px}
- .sv-speech-actions button,.sv-speech-actions a{font-size:10.5px;padding:6px 8px;min-height:36px}
- .sv-character-name{font-size:9px;padding:2px 7px}
+ .sv-cine-actor{width:120px;height:134px}
+ .sv-cine-name{font-size:9px}
+ .sv-cine-controls{bottom:10px;right:10px}
+ .sv-cine-controls button{min-height:37px;min-width:34px;padding:5px 9px;font-size:11px}
+ .sv-cine-controls .sv-cine-start{padding-inline:10px}
+ .sv-cine-caption{width:calc(100dvw - 26px);bottom:61px}
+ .sv-cine-caption span{font-size:15px;line-height:1.6}
  .solverin-root.sv-chat-only .solverin-panel{right:12px;bottom:12px;max-height:calc(100dvh - 24px)}
 }
-@media(prefers-reduced-motion:reduce){.sv-live-layer *, .sv-live-layer{animation:none!important;transition:none!important}}
-.sv-roamer.sv-on-the-move{transition-duration:1.25s}
-@media(prefers-reduced-motion:reduce){.sv-roamer.sv-on-the-move{transition-duration:0s!important}}
+@media(prefers-reduced-motion:reduce){.sv-cine-layer *{animation:none!important;transition:none!important}}

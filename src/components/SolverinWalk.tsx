@@ -1,209 +1,314 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CATALOG_IDS, offerName, offerRoute } from "@/data/solverin";
 import toursRaw from "@/data/solverin-live.json";
+import captionsRaw from "@/data/solverin-cinematic-cues.json";
 import { SolverinSprite, type SolverinMood } from "./SolverinSprite";
 import "./solverin-walk.css";
 
-type TourStep = {title:string; selector:string; tip:string; fact:string; mood:SolverinMood; wait:boolean};
+const Solverin3D=dynamic(()=>import("./Solverin3D").then(m=>m.Solverin3D),{
+  ssr:false,loading:()=> <SolverinSprite mood="happy" walking={false} pointing="none"/>
+});
+type TourStep={title:string;selector:string;tip:string;fact:string;mood:SolverinMood;wait:boolean};
+type Cue={start:number;end:number;text:string};
+type Clip={duration:number;cues:Cue[]};
+type Mode="welcome"|"idle"|"intro"|"tour"|"outro"|"done"|"hidden";
+type Direction="left"|"right"|"front";
+type Point={x:number;y:number};
+type Highlight={x:number;y:number;w:number;h:number};
+type Goal=Point&{serial:number};
+type Speech={key:string;serial:number;duration:number;elapsed:number;attempted:boolean;audioOk:boolean;waiting:boolean;waitingAt:number;last:number;finished:boolean};
 const TOURS=toursRaw as Record<string,TourStep[]>;
-type Box={x:number;y:number;w:number;h:number};
-type Scene={avatar:Box;bubble:Box;target:Box|null;point:"left"|"right"|"none"};
-const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(n,Math.max(min,max)));
-const TOUR_SESSION="solverin-next-mission";
-function visibleTarget(selector:string):HTMLElement|null{
+const CLIPS=captionsRaw as Record<string,Clip>;
+const NEXT_KEY="solverin-cinematic-next";
+const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(n,Math.max(a,b)));
+
+function size(){return window.innerWidth<700?120:174;}
+function dock(which=0):Point{
+  const w=window.innerWidth,h=window.innerHeight,s=size();
+  const points=[{x:w-s-24,y:h-s*1.12-65},{x:22,y:h-s*1.12-65},{x:w-s-24,y:Math.max(80,h*.30)},{x:24,y:Math.max(85,h*.32)}];
+  const p=points[which%points.length];
+  return {x:clamp(p.x,8,w-s-8),y:clamp(p.y,12,h-s*1.12-48)};
+}
+function getTarget(selector:string):HTMLElement|null{
   for(const e of document.querySelectorAll<HTMLElement>(selector)){
-    const rect=e.getBoundingClientRect();
-    if(rect.width>0&&rect.height>0&&getComputedStyle(e).visibility!=="hidden")return e;
+    const r=e.getBoundingClientRect();if(r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden")return e;
   }
   return null;
 }
-function findTarget(selector:string):HTMLElement|null {
-  return visibleTarget(selector) ?? visibleTarget(".world-feature") ?? visibleTarget(".world-hero h1");
+function targetBox(e:HTMLElement|null):Highlight|null{
+  if(!e||!e.isConnected)return null;const r=e.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight;
+  if(r.bottom<0||r.top>h||r.right<0||r.left>w)return null;
+  const x=clamp(r.left-4,6,w-8),y=clamp(r.top-4,6,h-8),right=clamp(r.right+4,8,w-6),bottom=clamp(r.bottom+4,8,h-6);
+  return{x,y,w:Math.max(16,right-x),h:Math.max(16,bottom-y)};
 }
-function sceneFor(rect:DOMRect|null):Scene {
-  const w=window.innerWidth,h=window.innerHeight,mobile=w<700, av=mobile?76:116, ah=av*188/180;
-  const bw=Math.min(mobile?310:310,w-24), bh=mobile?272:270;
-  let ax=w-av-20,ay=h-ah-22,bx=w-bw-20,by=ay-bh-14,point:Scene["point"]="none";
-  let target:Box|null=null;
-  if(rect && rect.bottom>0 && rect.top<h && rect.right>0 && rect.left<w){
-    const x=clamp(rect.left-5,6,w-8), y=clamp(rect.top-5,6,h-8), r=clamp(rect.right+5,8,w-6), b=clamp(rect.bottom+5,8,h-6);
-    target={x,y,w:Math.max(16,r-x),h:Math.max(16,b-y)};
-    const centerX=x+target.w/2, centerY=y+target.h/2;
-    // Choose a side with room first. Narrow phones use a compact side mascot and bottom balloon.
-    if(mobile) {
-      bx=(w-bw)/2;by=h-bh-10;ax=clamp(centerX<=w/2?r+10:x-av-10,12,w-av-12);
-      ay=b+ah+8<by?b+8:clamp(y-ah-10,10,by-ah-10);point=centerX<ax+av/2?"left":"right";
-    } else if(r+av+18<w-12) {
-      ax=r+14;ay=clamp(centerY-ah/2,14,h-ah-14);point="left";
-      bx=clamp(ax+av+12,12,w-bw-12);
-      if(bx<ax+av+4){bx=clamp(ax-bw+av,12,w-bw-12);by=ay+ah+12+bh<h?ay+ah+12:ay-bh-12;}
-      else by=clamp(ay+ah/2-bh/2,12,h-bh-12);
-    } else if(!mobile && x-av-18>12) {
-      ax=x-av-14;ay=clamp(centerY-ah/2,14,h-ah-14);point="right";
-      bx=clamp(ax-bw-12,12,w-bw-12);
-      by=bx+bw<=ax?clamp(ay+ah/2-bh/2,12,h-bh-12):(ay+ah+12+bh<h?ay+ah+12:ay-bh-12);
-    } else {
-      // Prefer above or below the highlight; never place an interactive overlay over a control intentionally.
-      const below=b+ah+12<h-12;
-      const above=y-ah-12>12;
-      ax=clamp(centerX< w/2 ? r+8 : x-av-8,12,w-av-12);
-      if(!below&&!above)ax= w-av-12;
-      ay=below?b+10:above?y-ah-10:clamp(y+8,12,h-ah-12);
-      point=centerX < ax+av/2 ? "left" : "right";
-      bx=mobile?Math.max(12,(w-bw)/2):clamp(centerX-bw/2,12,w-bw-12);
-      const belowBubble=ay+ah+bh+10<h-12, aboveBubble=ay-bh-12>0;
-      by=belowBubble?ay+ah+10:aboveBubble?ay-bh-10:h-bh-12;
-    }
-  }
-  return {avatar:{x:clamp(ax,10,w-av-10),y:clamp(ay,8,h-ah-10),w:av,h:ah},
-    bubble:{x:clamp(bx,10,w-bw-10),y:clamp(by,8,h-bh-9),w:bw,h:bh},target,point};
+function beside(r:Highlight|null):{position:Point;point:Direction}{
+  if(!r)return{position:dock(0),point:"front"};
+  const s=size(),w=window.innerWidth,h=window.innerHeight,right=r.x+r.w,bottom=r.y+r.h;
+  let x:number,y:number,point:Direction;
+  if(right+s+15<w-8){x=right+10;y=r.y+r.h/2-s*.57;point="left";}
+  else if(r.x-s-15>8){x=r.x-s-10;y=r.y+r.h/2-s*.57;point="right";}
+  else if(bottom+s*1.12+15<h-55){x=clamp(r.x+r.w*.72-s/2,10,w-s-10);y=bottom+9;point="front";}
+  else if(r.y-s*1.12-12>12){x=clamp(r.x+r.w*.72-s/2,10,w-s-10);y=r.y-s*1.12-12;point="front";}
+  else{x=w-s-12;y=h-s*1.12-68;point=r.x+r.w/2<x+s/2?"left":"right";}
+  return{position:{x:clamp(x,8,w-s-8),y:clamp(y,8,h-s*1.12-52)},point};
 }
 
 export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:boolean;onChat:()=>void}){
-  const [mode,setMode]=useState<"welcome"|"idle"|"tour"|"done">("welcome");
+  const router=useRouter();
+  const steps=TOURS[context]??TOURS.home;
+  const [mode,setMode]=useState<Mode>("welcome");
   const [index,setIndex]=useState(0);
   const [paused,setPaused]=useState(false);
   const [sound,setSound]=useState(false);
+  const [full,setFull]=useState(false);
   const [speaking,setSpeaking]=useState(false);
-  const [walk,setWalk]=useState(true);
+  const [caption,setCaption]=useState("");
+  const [lastCaption,setLastCaption]=useState("");
+  const [walking,setWalking]=useState(false);
+  const [direction,setDirection]=useState<Direction>("front");
+  const [pointing,setPointing]=useState<Direction>("front");
+  const [arrived,setArrived]=useState(false);
   const [cheer,setCheer]=useState(false);
-  const [scene,setScene]=useState<Scene|null>(null);
-  const [tourVersion,setTourVersion]=useState(0);
-  const player=useRef<HTMLAudioElement>(null);
-  const targetRef=useRef<HTMLElement|null>(null);
-  const walkingTimer=useRef<number|null>(null);
-  const autoTimer=useRef<number|null>(null);
+  const [highlight,setHighlight]=useState<Highlight|null>(null);
+  const [goal,setGoal]=useState<Goal|null>(null);
+  const [ready,setReady]=useState(false);
+  const [audioBlocked,setAudioBlocked]=useState(false);
+  const actor=useRef<HTMLDivElement>(null);
+  const audio=useRef<HTMLAudioElement>(null);
+  const position=useRef<Point>({x:-200,y:0});
+  const target=useRef<HTMLElement|null>(null);
+  const pointed=useRef<Direction>("front");
+  const serial=useRef(0);
+  const speech=useRef<Speech|null>(null);
+  const [speechSerial,setSpeechSerial]=useState(0);
+  const paroleStarted=useRef("");
+  const roamIndex=useRef(0);
   const cheerTimer=useRef<number|null>(null);
-  const stepStart=useRef(0);
-  const enabledRef=useRef(false);
-  const modeRef=useRef(mode);
-  const steps=TOURS[context]??TOURS.home;
+  const nextTimer=useRef<number|null>(null);
+  const skipTimer=useRef<number|null>(null);
+  const modeRef=useRef(mode),pausedRef=useRef(paused),soundRef=useRef(sound),openRef=useRef(chatOpen),fullRef=useRef(full),indexRef=useRef(index);
+  const reduced=useRef(false);
+  const directionRef=useRef<Direction>("front");
+  const walkRef=useRef(false);
+  modeRef.current=mode;pausedRef.current=paused;soundRef.current=sound;openRef.current=chatOpen;fullRef.current=full;indexRef.current=index;
   const step=steps[index]??steps[0];
   const nextMission=context==="home"?CATALOG_IDS[0]:CATALOG_IDS[CATALOG_IDS.indexOf(context)+1];
-  const voiceSource=mode==="tour" ? "/world/paseo/"+context+"-"+(index+1)+".mp3" : context==="home"?"/world/solverin-welcome.mp3":"/world/solverin-"+context+".mp3";
-  modeRef.current=mode;enabledRef.current=sound;
-
-  const stopAudio=useCallback(()=>{const p=player.current;p?.pause();setSpeaking(false);},[]);
-  const playAudio=useCallback((src:string)=>{const p=player.current;if(!p)return;p.pause();if(p.getAttribute("src")!==src)p.setAttribute("src",src);try{p.currentTime=0;}catch{}void p.play().catch(()=>setSpeaking(false));},[]);
-  const startTour=useCallback(()=>{stopAudio();setIndex(0);setPaused(false);setCheer(false);setMode("tour");setTourVersion(n=>n+1);},[stopAudio]);
-  const retreat=useCallback(()=>{stopAudio();setMode("idle");setPaused(false);setCheer(false);},[stopAudio]);
-  const advance=useCallback(()=>{
-    stopAudio();setCheer(false);
-    if(index>=steps.length-1){setMode("done");setPaused(false);}else setIndex(index+1);
-  },[index,steps.length,stopAudio]);
-  const celebrate=useCallback(()=>{
-    setCheer(true);if(cheerTimer.current)window.clearTimeout(cheerTimer.current);
-    cheerTimer.current=window.setTimeout(()=>setCheer(false),1500);
+  const setWalkingSafe=useCallback((w:boolean)=>{if(walkRef.current!==w){walkRef.current=w;setWalking(w);}},[]);
+  const setDir=useCallback((d:Direction)=>{if(directionRef.current!==d){directionRef.current=d;setDirection(d);}},[]);
+  const clearTimers=useCallback(()=>{if(nextTimer.current)clearTimeout(nextTimer.current);if(skipTimer.current)clearTimeout(skipTimer.current);nextTimer.current=null;skipTimer.current=null;},[]);
+  const stopSpeech=useCallback(()=>{
+    audio.current?.pause();speech.current=null;setCaption("");setSpeaking(false);clearTimers();
+  },[clearTimers]);
+  const move=useCallback((p:Point)=>{setArrived(false);setPointing("front");setGoal({...p,serial:++serial.current});},[]);
+  const beginSpeech=useCallback((key:string,useSound=soundRef.current)=>{
+    const clip=CLIPS[key];if(!clip)return;
+    audio.current?.pause();const stamp=++serial.current;
+    speech.current={key,serial:stamp,duration:clip.duration,elapsed:0,attempted:useSound,audioOk:false,waiting:useSound,waitingAt:performance.now(),last:performance.now(),finished:false};
+    setCaption("");setSpeaking(false);setAudioBlocked(false);
+    if(useSound&&audio.current){
+      const p=audio.current;p.src="/world/cinematico/"+key+".mp3";
+      try{p.currentTime=0;}catch{}
+      void p.play().then(()=>{if(speech.current?.serial===stamp){speech.current.audioOk=true;speech.current.waiting=false;}}).catch(()=>{if(speech.current?.serial===stamp){speech.current.waiting=false;setAudioBlocked(true);}});
+    }
+    setSpeechSerial(stamp);
   },[]);
+  const startTour=useCallback((withVoice=true,whole=context==="home")=>{
+    stopSpeech();setPaused(false);pausedRef.current=false;setIndex(0);indexRef.current=0;setSound(withVoice);soundRef.current=withVoice;setFull(whole);fullRef.current=whole;setCheer(false);setHighlight(null);setReady(true);setMode("intro");paroleStarted.current="";
+    beginSpeech("intro",withVoice);
+    move(dock(0));
+  },[beginSpeech,context,move,stopSpeech]);
+  const toIdle=useCallback(()=>{stopSpeech();setMode("idle");setPaused(false);pausedRef.current=false;setFull(false);setHighlight(null);setCheer(false);target.current=null;move(dock(0));},[move,stopSpeech]);
+  const enterStep=useCallback((n:number)=>{stopSpeech();setHighlight(null);setIndex(n);indexRef.current=n;setMode("tour");paroleStarted.current="";setArrived(false);},[stopSpeech]);
+  const advance=useCallback(()=>{
+    if(modeRef.current!=="tour"||pausedRef.current)return;
+    const n=indexRef.current+1;
+    if(n<steps.length)enterStep(n);
+    else{stopSpeech();setHighlight(null);target.current=null;setMode("outro");setCheer(true);move(dock(0));beginSpeech("outro");}
+  },[steps.length,enterStep,stopSpeech,move,beginSpeech]);
 
-  // Greeting crosses the screen on first arrival, then settles in its corner.
+  // New route: enter from outside the viewport at a genuine walking pace.
   useEffect(()=>{
-    setMode("welcome");setIndex(0);setPaused(false);setSound(false);stopAudio();setWalk(true);
-    const base=sceneFor(null);const initial={...base,avatar:{...base.avatar,x:14}};
-    setScene(initial);
-    let start=window.setTimeout(()=>setScene(sceneFor(null)),160);
-    let end=window.setTimeout(()=>setWalk(false),1900);
-    try{
-      if(sessionStorage.getItem(TOUR_SESSION)===context){sessionStorage.removeItem(TOUR_SESSION);startTour();}
-    }catch{/* optional next-mission state */}
-    return()=>{window.clearTimeout(start);window.clearTimeout(end);if(walkingTimer.current)window.clearTimeout(walkingTimer.current);if(cheerTimer.current)window.clearTimeout(cheerTimer.current);};
-  },[context,startTour,stopAudio]);
+    reduced.current=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let handoff:{route:string;sound:boolean;full:boolean}|null=null;
+    try{const raw=sessionStorage.getItem(NEXT_KEY);if(raw){handoff=JSON.parse(raw);sessionStorage.removeItem(NEXT_KEY);}}catch{}
+    stopSpeech();setCaption("");setLastCaption("");setHighlight(null);setIndex(0);setPaused(false);setCheer(false);setReady(true);setAudioBlocked(false);paroleStarted.current="";
+    const initial=dock(0);position.current={x:-size()*.28,y:initial.y};
+    if(actor.current)actor.current.style.transform=`translate3d(${position.current.x}px,${position.current.y}px,0)`;
+    if(handoff?.route===context){setSound(handoff.sound);soundRef.current=handoff.sound;setFull(handoff.full);fullRef.current=handoff.full;setMode("tour");setArrived(false);}
+    else{setSound(false);soundRef.current=false;setFull(false);fullRef.current=false;setMode("welcome");paroleStarted.current="welcome";move(initial);beginSpeech("intro",false);}
+    return()=>{stopSpeech();if(cheerTimer.current)clearTimeout(cheerTimer.current);};
+  },[context,move,stopSpeech,beginSpeech]);
 
+  // The image doesn't chase the mouse. Velocity and heading follow the character's own planned destinations.
   useEffect(()=>{
-    const begin=()=>startTour();
-    const pause=()=>{stopAudio();if(modeRef.current==="tour")setPaused(true);};
-    window.addEventListener("solverin:tour-start",begin);window.addEventListener("solverin:pause",pause);
-    return()=>{window.removeEventListener("solverin:tour-start",begin);window.removeEventListener("solverin:pause",pause);};
-  },[startTour,stopAudio]);
-
-  useEffect(()=>{
-    if(chatOpen){stopAudio();if(modeRef.current==="tour")setPaused(true);}
-  },[chatOpen,stopAudio]);
-
-  // Real DOM targets, with user-initiated scrolling only during a walkthrough.
-  useEffect(()=>{
-    if(mode!=="tour"||chatOpen){targetRef.current=null; if(!chatOpen&&mode!=="welcome")setScene(sceneFor(null));return;}
-    const t=findTarget(step.selector);targetRef.current=t;
-    stepStart.current=Date.now();setWalk(true);
-    const behavior=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth";
-    if(t&&!paused){if(window.innerWidth<700)window.scrollTo({top:Math.max(0,window.scrollY+t.getBoundingClientRect().top-80),behavior} as ScrollToOptions);else t.scrollIntoView({behavior,block:"center",inline:"nearest"} as ScrollIntoViewOptions);}
-    let frame=0;
-    const measure=()=>{
-      frame=0;const element=targetRef.current?.isConnected&&targetRef.current.getBoundingClientRect().width>0?targetRef.current:findTarget(step.selector);
-      targetRef.current=element;
-      const next=sceneFor(element?.getBoundingClientRect()??null);
-      setScene(old=>old&&Math.abs(old.avatar.x-next.avatar.x)<1&&Math.abs(old.avatar.y-next.avatar.y)<1&&JSON.stringify(old.target)===JSON.stringify(next.target)&&old.bubble.x===next.bubble.x&&old.bubble.y===next.bubble.y?old:next);
+    if(!goal||!ready||chatOpen||mode==="hidden")return;
+    let raf=0,last=performance.now(),done=false;
+    const tick=(now:number)=>{
+      if(done)return;
+      const dt=Math.min(.25,Math.max(0,(now-last)/1000));last=now;
+      if(pausedRef.current||openRef.current){setWalkingSafe(false);raf=requestAnimationFrame(tick);return;}
+      const node=actor.current;if(!node){raf=requestAnimationFrame(tick);return;}
+      const p=position.current,dx=goal.x-p.x,dy=goal.y-p.y,dist=Math.hypot(dx,dy);
+      if(dist<3||reduced.current){
+        position.current={x:goal.x,y:goal.y};node.style.transform=`translate3d(${goal.x}px,${goal.y}px,0)`;setWalkingSafe(false);setDir("front");setArrived(true);done=true;return;
+      }
+      setWalkingSafe(true);setDir(Math.abs(dx)>8?(dx>0?"right":"left"):"front");
+      // Slow into each stopping point. Feet and joints animate separately inside the 3D rig.
+      const speed=Math.min(window.innerWidth<700?104:152,Math.max(42,dist*2.5));
+      const d=Math.min(dist,dt*speed);
+      const next={x:p.x+dx/dist*d,y:p.y+dy/dist*d};
+      position.current=next;node.style.transform=`translate3d(${next.x}px,${next.y}px,0)`;
+      raf=requestAnimationFrame(tick);
     };
-    const update=()=>{if(!frame)frame=requestAnimationFrame(measure);};
-    measure();const settle=window.setTimeout(()=>{measure();setWalk(false);},1450);
-    window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);
-    const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(update):null;
-    if(t)observer?.observe(t);
-    const activity=(event:Event)=>{
-      const hit=event.target instanceof Element?event.target.closest("button,a,input,select,textarea,[role='tab']"):null;
-      if(hit&&targetRef.current?.contains(hit)&&!(hit instanceof HTMLButtonElement&&hit.disabled)){celebrate();}
+    raf=requestAnimationFrame(tick);return()=>{done=true;cancelAnimationFrame(raf);};
+  },[goal,ready,chatOpen,mode==="hidden",setDir,setWalkingSafe]);
+
+  // Welcome captions appear without requiring sound permission. Sound starts only from an explicit gesture.
+  useEffect(()=>{
+    if(mode==="welcome"&&arrived&&!speech.current&&paroleStarted.current!=="welcome"){
+      paroleStarted.current="welcome";beginSpeech("intro",false);
+    }
+  },[mode,arrived,beginSpeech]);
+
+  // Independent wandering: on idle pages, walk along the edges, turn, stop and look at the visitor.
+  useEffect(()=>{
+    if(mode!=="idle"||chatOpen||paused)return;
+    const timer=window.setInterval(()=>{if(!pausedRef.current&&!openRef.current&&!walkRef.current){roamIndex.current++;move(dock(roamIndex.current));}},11000);
+    return()=>clearInterval(timer);
+  },[mode,chatOpen,paused,move]);
+  useEffect(()=>{
+    const resize=()=>{
+      if(modeRef.current==="tour"&&target.current){
+        const r=targetBox(target.current);setHighlight(r);const b=beside(r);pointed.current=b.point;move(b.position);
+      }else move(dock(roamIndex.current));
     };
-    document.addEventListener("click",activity,true);document.addEventListener("change",activity,true);
-    return()=>{clearTimeout(settle);if(frame)cancelAnimationFrame(frame);window.removeEventListener("scroll",update);window.removeEventListener("resize",update);observer?.disconnect();document.removeEventListener("click",activity,true);document.removeEventListener("change",activity,true);};
-  },[context,mode,index,tourVersion,step.selector,chatOpen,celebrate]);
+    window.addEventListener("resize",resize);return()=>window.removeEventListener("resize",resize);
+  },[move]);
 
-  // Responsive docking while idle; nothing scrolls or opens without a visitor action.
-  useEffect(()=>{if(mode==="tour")return;const resize=()=>setScene(sceneFor(null));window.addEventListener("resize",resize);return()=>window.removeEventListener("resize",resize);},[mode]);
-
-  // Once a visitor enables voice, each stop can speak. Auto progression only on informational stops;
-  // hands-on stops wait for the visitor. No automatic clicking or submitting forms.
+  // Scroll first, then walk in three dimensions to the identified control; no automatic clicks.
   useEffect(()=>{
-    if(mode!=="tour"||chatOpen||paused)return;
-    if(enabledRef.current)playAudio(voiceSource);
-    return()=>stopAudio();
-  },[mode,index,tourVersion,chatOpen,paused,voiceSource,playAudio,stopAudio]);
-  useEffect(()=>{
-    if(autoTimer.current){clearTimeout(autoTimer.current);autoTimer.current=null;}
-    if(mode!=="tour"||paused||chatOpen||step.wait||speaking)return;
-    const remaining=Math.max(2200,10500-(Date.now()-stepStart.current));
-    autoTimer.current=window.setTimeout(advance,remaining);
-    return()=>{if(autoTimer.current){clearTimeout(autoTimer.current);autoTimer.current=null;}};
-  },[mode,index,tourVersion,step.wait,speaking,paused,chatOpen,advance]);
-  useEffect(()=>{const esc=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!chatOpen)retreat();};window.addEventListener("keydown",esc);return()=>window.removeEventListener("keydown",esc);},[chatOpen,retreat]);
+    if(mode!=="tour"||chatOpen)return;
+    let cancelled=false;setHighlight(null);setArrived(false);paroleStarted.current="";
+    const e=getTarget(step.selector);target.current=e;
+    if(e&&!pausedRef.current){
+      const behavior=reduced.current?"instant":"smooth";
+      if(window.innerWidth<700)window.scrollTo({top:Math.max(0,window.scrollY+e.getBoundingClientRect().top-98),behavior} as ScrollToOptions);
+      else e.scrollIntoView({block:"center",inline:"nearest",behavior} as ScrollIntoViewOptions);
+    }
+    const settle=window.setTimeout(()=>{
+      if(cancelled)return;const b=beside(targetBox(target.current));pointed.current=b.point;move(b.position);
+    },reduced.current?10:430);
+    const onScroll=()=>{if(paroleStarted.current)setHighlight(targetBox(target.current));};
+    window.addEventListener("scroll",onScroll,{passive:true});
+    const interact=(ev:Event)=>{
+      const hit=ev.target instanceof Element?ev.target.closest("button,a,input,select,textarea,[role='tab']"):null;
+      if(hit&&target.current?.contains(hit)&&!(hit instanceof HTMLButtonElement&&hit.disabled)){
+        setCheer(true);if(cheerTimer.current)clearTimeout(cheerTimer.current);cheerTimer.current=window.setTimeout(()=>setCheer(false),1700);
+      }
+    };
+    document.addEventListener("click",interact,true);document.addEventListener("change",interact,true);
+    return()=>{cancelled=true;clearTimeout(settle);window.removeEventListener("scroll",onScroll);document.removeEventListener("click",interact,true);document.removeEventListener("change",interact,true);};
+  },[mode,index,context,step.selector,chatOpen,move]);
 
-  const toggleSound=()=>{
-    if(sound){stopAudio();setSound(false);return;}
-    setSound(true);setPaused(false);playAudio(voiceSource);
+  useEffect(()=>{
+    if(mode!=="tour"||!arrived||paused||chatOpen)return;
+    const key=context+"-"+(index+1);setPointing(pointed.current);setHighlight(targetBox(target.current));
+    if(paroleStarted.current===key)return;
+    paroleStarted.current=key;beginSpeech(key);
+  },[mode,index,context,arrived,paused,chatOpen,beginSpeech]);
+
+  const goNext=useCallback(()=>{
+    if(!nextMission||pausedRef.current)return;
+    try{sessionStorage.setItem(NEXT_KEY,JSON.stringify({route:nextMission,sound:soundRef.current,full:fullRef.current}));}catch{}
+    stopSpeech();router.push(offerRoute(nextMission));
+  },[nextMission,router,stopSpeech]);
+
+  // Timed, short captions appear only for the corresponding spoken phrase.
+  useEffect(()=>{
+    const curr=speech.current;if(!curr||curr.serial!==speechSerial)return;
+    let raf=0;
+    const tick=(now:number)=>{
+      const s=speech.current;if(!s||s.serial!==curr.serial)return;
+      const dt=Math.min(.15,Math.max(0,(now-s.last)/1000));s.last=now;
+      if(pausedRef.current||openRef.current){raf=requestAnimationFrame(tick);return;}
+      const a=audio.current,clip=CLIPS[s.key];
+      if(soundRef.current&&s.audioOk&&a&&a.readyState>=2){s.elapsed=a.currentTime;if(a.ended)s.elapsed=clip.duration;}
+      else if(soundRef.current&&s.waiting&&now-s.waitingAt<5000){/* wait for the spoken phrase to actually load */}
+      else{if(s.waiting){s.waiting=false;a?.pause();setAudioBlocked(true);}s.elapsed+=dt;}
+      const cue=clip.cues.find(c=>s.elapsed>=c.start&&s.elapsed<c.end);
+      const msg=cue?.text??"";setCaption(old=>old===msg?old:msg);
+      if(msg)setLastCaption(old=>old===msg?old:msg);
+      setSpeaking(!!msg);
+      if(s.elapsed>=clip.duration+.08|| (soundRef.current&&s.audioOk&&a?.ended)){
+        if(s.finished)return;s.finished=true;speech.current=null;audio.current?.pause();setCaption("");setSpeaking(false);
+        const m=modeRef.current;
+        if(m==="welcome")setMode("idle");
+        else if(m==="intro")enterStep(0);
+        else if(m==="tour"){
+          // No Next clicks required. A hands-on stop gets a longer breathing room.
+          const wait=steps[indexRef.current]?.wait?4200:1300;
+          skipTimer.current=window.setTimeout(()=>{if(!pausedRef.current&&!openRef.current)advance();},wait);
+        }else if(m==="outro"){
+          setMode("done");setCheer(false);
+          if(fullRef.current&&nextMission)nextTimer.current=window.setTimeout(()=>{if(!pausedRef.current&&!openRef.current)goNext();},2700);
+        }
+        return;
+      }
+      raf=requestAnimationFrame(tick);
+    };
+    raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf);
+  },[speechSerial,advance,enterStep,steps,nextMission,goNext]);
+
+  const pause=useCallback(()=>{
+    setPaused(true);pausedRef.current=true;audio.current?.pause();setSpeaking(false);clearTimers();
+  },[clearTimers]);
+  const resume=useCallback(()=>{
+    setPaused(false);pausedRef.current=false;
+    const s=speech.current;if(s&&soundRef.current&&audio.current){const p=audio.current;try{p.currentTime=s.elapsed;}catch{}void p.play().then(()=>{if(speech.current===s){s.audioOk=true;s.waiting=false;}}).catch(()=>{if(speech.current===s)s.waiting=false;setAudioBlocked(true);});}
+    else if(modeRef.current==="tour"&&paroleStarted.current){skipTimer.current=window.setTimeout(advance,1200);}
+    else if(modeRef.current==="done"&&fullRef.current&&nextMission){nextTimer.current=window.setTimeout(goNext,2000);}
+  },[advance,goNext,nextMission]);
+  const toggleVoice=()=>{
+    const on=!sound;setSound(on);soundRef.current=on;const s=speech.current,p=audio.current;
+    if(!p)return;if(!on){p.pause();if(s){s.audioOk=false;s.waiting=false;}return;}
+    if(s){s.waiting=true;s.waitingAt=performance.now();p.src="/world/cinematico/"+s.key+".mp3";try{p.currentTime=s.elapsed;}catch{}void p.play().then(()=>{if(speech.current===s){s.audioOk=true;s.waiting=false;}}).catch(()=>{if(speech.current===s)s.waiting=false;setAudioBlocked(true);});}
+    else if(mode==="idle"||mode==="welcome"){startTour(true,context==="home");}
   };
-  const togglePause=()=>{if(paused){setPaused(false);return;}setPaused(true);stopAudio();};
-  const openChat=()=>{stopAudio();if(mode==="tour")setPaused(true);onChat();};
-  if(chatOpen||!scene)return <audio ref={player} preload="none" onPlay={()=>setSpeaking(true)} onPause={()=>setSpeaking(false)} onEnded={()=>setSpeaking(false)} />;
-  const target=scene.target;
-  const ax=scene.avatar.x+scene.avatar.w/2,ay=scene.avatar.y+scene.avatar.h*.48;
-  const tx=target?clamp(ax,target.x,target.x+target.w):ax,ty=target?clamp(ay,target.y,target.y+target.h):ay;
-  const bubbleVisible=mode!=="idle";
-  const small=mode==="welcome"||mode==="done";
-  const mood:SolverinMood=cheer||mode==="done"?"celebrate":mode==="tour"?step.mood:"happy";
+  const openChat=()=>{pause();onChat();};
+  useEffect(()=>{
+    const begin=()=>startTour(true,context==="home");const stop=()=>{pause();};
+    window.addEventListener("solverin:tour-start",begin);window.addEventListener("solverin:pause",stop);
+    return()=>{window.removeEventListener("solverin:tour-start",begin);window.removeEventListener("solverin:pause",stop);};
+  },[context,startTour,pause]);
+  useEffect(()=>{if(chatOpen)pause();},[chatOpen,pause]);
+  useEffect(()=>{const handle=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!chatOpen&&modeRef.current!=="idle")toIdle();};window.addEventListener("keydown",handle);return()=>window.removeEventListener("keydown",handle);},[chatOpen,toIdle]);
 
-  return <div className="sv-live-layer" data-mode={mode} aria-label="Solverín, guía animada">
-    <audio ref={player} preload="none" onPlay={()=>setSpeaking(true)} onPause={()=>setSpeaking(false)} onEnded={()=>setSpeaking(false)} onError={()=>setSpeaking(false)} />
-    {mode==="tour"&&target&&<>
-      <div className="sv-target" aria-hidden="true" style={{left:target.x,top:target.y,width:target.w,height:target.h}}/>
-      <svg className="sv-pointer" aria-hidden="true" width="100%" height="100%">
-        <path d={`M${ax},${ay} Q${(ax+tx)/2},${ay-12} ${tx},${ty}`} stroke="#ffb800" strokeWidth="2.5" strokeDasharray="5 6" fill="none"/>
-        <circle cx={tx} cy={ty} r="5" fill="#ffb800" stroke="#fff1cf" strokeWidth="2"/>
-      </svg>
-    </>}
-    <div className={"sv-roamer"+(walk?" sv-on-the-move":"")} style={{width:scene.avatar.w,height:scene.avatar.h,transform:`translate3d(${scene.avatar.x}px,${scene.avatar.y}px,0)`}}>
-      <button type="button" className="sv-character-button" aria-label={mode==="idle"?"Abrir a Solverín":"Solverín: preguntar o abrir guía"} onClick={()=>mode==="idle"?setMode("welcome"):openChat()}>
-        <SolverinSprite mood={mood} walking={walk} pointing={mode==="tour"?scene.point:"none"} speaking={speaking}/>
-        <span className="sv-character-name">Solverín <i/></span>
-      </button>
-      {cheer&&<span className="sv-cheer">¡Bien!</span>}
-    </div>
-    {bubbleVisible&&<section className={"sv-speech"+(small?" sv-speech-small":"")} role="region" aria-label="Recorrido vivo de Solverín" style={{left:scene.bubble.x,top:small?Math.max(10,scene.avatar.y-185):scene.bubble.y,width:scene.bubble.w}}>
-      <div className="sv-speech-head"><span><i/> {mode==="tour"?`MISIÓN · PASO ${index+1}/${steps.length}`:"SOLVERÍN · TU GUÍA"}</span><button type="button" aria-label="Ocultar a Solverín" onClick={retreat}>×</button></div>
-      {mode==="welcome"&&<><h3>¡Hola! Soy Solverín.</h3><p>{context==="home"?"Bienvenido a Solvera Labs. ¿Listo para llevar tu negocio al siguiente nivel? Vamos a explorar.":`¡Qué gusto verte! Te acompaño a descubrir ${offerName(context).toLowerCase()}.`}</p><div className="sv-speech-actions"><button className="sv-primary" type="button" onClick={startTour}>Acompáñame ↗</button><button type="button" onClick={openChat}>Pregúntame</button><button type="button" aria-label={sound?"Silenciar guía":"Escuchar saludo"} onClick={toggleSound}>{sound?"■ Voz":"♫ Hola"}</button></div></>}
-      {mode==="tour"&&<><h3 aria-live="polite">{step.title}</h3><p>{step.tip}</p><div className="sv-fact"><b>✦ Dato curioso</b><span>{step.fact}</span></div><div className="sv-progress"><span>{paused?"En pausa":step.wait?"Pruébalo a tu ritmo":"Avance automático"}</span><span>{index+1} / {steps.length}</span></div><div className="sv-speech-actions"><button type="button" disabled={index===0} onClick={()=>{stopAudio();setIndex(i=>Math.max(0,i-1));setPaused(false);}}>←</button><button className="sv-primary" type="button" onClick={()=>{setPaused(false);advance();}}>{index===steps.length-1?"Terminar ✓":"Siguiente →"}</button><button type="button" aria-pressed={paused} onClick={togglePause}>{paused?"Reanudar":"Pausar"}</button><button type="button" aria-label={sound?"Silenciar guía":"Escuchar este paso"} aria-pressed={sound} onClick={toggleSound}>{sound?"■":"♫"}</button></div></>}
-      {mode==="done"&&<><h3>¡Misión completada!</h3><p>Ya conoces lo esencial. Puedes repetirla, hacerme una pregunta o explorar la siguiente solución.</p><div className="sv-speech-actions"><Link className="sv-primary" href={nextMission?offerRoute(nextMission):"/#misiones"} onClick={()=>{if(nextMission)try{sessionStorage.setItem(TOUR_SESSION,nextMission);}catch{}retreat();}}>{nextMission?"Siguiente misión ↗":"Ver mapa ↗"}</Link><button onClick={openChat}>Pregúntame</button></div></>}
-    </section>}
-  </div>;
+  const mood:SolverinMood=cheer||mode==="outro"||mode==="done"?"celebrate":mode==="tour"?step.mood:mode==="idle"&&roamIndex.current%2?"curious":"happy";
+  const active=mode==="intro"||mode==="tour"||mode==="outro"||(mode==="done"&&full&&!!nextMission);
+  const point=mode==="tour"&&arrived&&pointing!=="front"?pointing:"none";
+  const actorStyle={transform:`translate3d(${position.current.x}px,${position.current.y}px,0)`};
+  return <>
+    <audio ref={audio} preload="none" onError={()=>{if(speech.current){speech.current.audioOk=false;speech.current.waiting=false;}setAudioBlocked(true);}}/>
+    {ready&&!chatOpen&&mode!=="hidden"&&<div className="sv-cine-layer" data-mode={mode} aria-label="Solverín, personaje 3D" data-step={mode==="tour"?index+1:undefined}>
+      {mode==="tour"&&highlight&&arrived&&<div className="sv-cine-highlight" aria-hidden="true" style={{left:highlight.x,top:highlight.y,width:highlight.w,height:highlight.h}}/>}
+      <div ref={actor} className="sv-cine-actor" style={actorStyle}>
+        <button type="button" className="sv-cine-character" aria-label="Pregúntale a Solverín" onClick={openChat}>
+          <Solverin3D mood={mood} walking={walking&&!paused} pointing={point} speaking={speaking&&!paused} direction={walking?direction:(point!=="none"?point:"front")}/>
+        </button>
+        {cheer&&<span className="sv-cine-cheer" aria-live="polite">¡Bien!</span>}
+        <span className="sv-cine-name">Solverín</span>
+      </div>
+      <div className={"sv-cine-caption"+(caption?" sv-caption-visible":"")} aria-live="polite"><span key={lastCaption}>{lastCaption}</span></div>
+      <div className="sv-cine-controls" aria-label="Controles de la experiencia">
+        {active?<><span className="sv-cine-status">{mode==="tour"?`Paso ${index+1}/${steps.length}`:mode==="done"?"Siguiente demo…":"Solverín"}</span><button type="button" title={paused?"Reanudar":"Pausar"} aria-label={paused?"Reanudar recorrido":"Pausar recorrido"} onClick={paused?resume:pause}>{paused?"▶":"Ⅱ"}</button><button type="button" title={sound?"Silenciar":"Activar voz"} aria-label={sound?"Silenciar voz":"Activar voz"} onClick={toggleVoice}>{sound?"♪":"♩"}</button><button type="button" aria-label="Terminar recorrido" title="Terminar recorrido" onClick={toIdle}>×</button></>:<><button className="sv-cine-start" type="button" onClick={()=>startTour(true,context==="home")}>▶ {context==="home"?"Tour completo con voz":"Explorar con voz"}</button><button type="button" aria-label="Iniciar recorrido sin voz" title="Recorrido sin voz" onClick={()=>startTour(false,context==="home")}>▶♩</button><button type="button" aria-label="Preguntar a Solverín" title="Pregúntame" onClick={openChat}>?</button><button type="button" aria-label="Ocultar a Solverín" title="Ocultar" onClick={()=>{stopSpeech();setMode("hidden");}}>×</button></>}
+        {audioBlocked&&sound&&<span className="sv-cine-sound-hint">Toca ♪ para escuchar</span>}
+      </div>
+      {mode==="done"&&!active&&nextMission&&<button type="button" className="sv-cine-next" onClick={()=>{pausedRef.current=false;goNext();}}>Siguiente demo ↗</button>}
+    </div>}
+    {ready&&!chatOpen&&mode==="hidden"&&<button type="button" className="sv-cine-unhide" onClick={()=>{setMode("welcome");paroleStarted.current="";move(dock(0));}}>Solverín ↗</button>}
+  </>;
 }
