@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import Agenda from "./Agenda";
+import Academia from "./Academia";
 import Asistente from "./Asistente";
 import Procesos from "./Procesos";
 import Sistema from "./Sistema";
@@ -15,6 +16,7 @@ export type DemoProps = { narrar: (texto: string) => void };
 export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   asistente: Asistente,
   agenda: Agenda,
+  academia: Academia,
   tablero: Tablero,
   sistema: Sistema,
   procesos: Procesos,

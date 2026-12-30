@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Vista ilustrativa del tablero de academias">
+<rect width="800" height="500" fill="#fff2e7"/>
+<rect x="36" y="35" width="728" height="430" rx="24" fill="#f8f8f5" stroke="#e6d9d0"/>
+<path d="M60 35h680a24 24 0 0 1 24 24v70H36V59a24 24 0 0 1 24-24Z" fill="#202321"/>
+<rect x="61" y="56" width="52" height="52" rx="13" fill="#ff7941"/>
+<text x="87" y="91" font-family="Arial,sans-serif" font-size="30" text-anchor="middle" font-weight="bold" fill="#202321">♫</text>
+<text x="132" y="77" font-family="Arial,sans-serif" font-size="14" font-weight="bold" letter-spacing="2" fill="#f9bb9a">CENTRO DE OPERACIONES</text>
+<text x="132" y="107" font-family="Arial,sans-serif" font-size="29" font-weight="bold" fill="#fff">Armonía</text>
+<g font-family="Arial,sans-serif"><rect x="60" y="147" width="330" height="100" rx="14" fill="#fff"/><rect x="410" y="147" width="330" height="100" rx="14" fill="#fff"/><text x="78" y="178" font-size="15" font-weight="bold" fill="#656b62">ALUMNOS ACTIVOS</text><text x="78" y="222" font-size="37" font-weight="bold" fill="#202321">5</text><text x="428" y="178" font-size="15" font-weight="bold" fill="#656b62">SALDO POR COBRAR</text><text x="428" y="222" font-size="37" font-weight="bold" fill="#202321">$3,150</text><rect x="60" y="263" width="680" height="176" rx="15" fill="#fff"/><text x="80" y="291" font-size="18" font-weight="bold" fill="#202321">Mensualidades y seguimiento</text>
+<g font-size="17" fill="#202321"><text x="96" y="337">Valeria Torres</text><text x="96" y="382">Mateo Ruiz</text><text x="96" y="427">Camila Vega</text></g>
+<g><circle cx="81" cy="331" r="8" fill="#9ab69d"/><circle cx="81" cy="376" r="8" fill="#9ab69d"/><circle cx="81" cy="421" r="8" fill="#9ab69d"/></g>
+<rect x="542" y="315" width="175" height="29" rx="14" fill="#e8f5e8"/><rect x="542" y="360" width="175" height="29" rx="14" fill="#f9dfdc"/><rect x="542" y="405" width="175" height="29" rx="14" fill="#e8f5e8"/>
+<g font-size="14" font-weight="bold" text-anchor="middle"><text x="629" y="335" fill="#247640">Al corriente</text><text x="629" y="380" fill="#a7372f">Vencido</text><text x="629" y="425" fill="#247640">Al corriente</text></g></g>
+</svg>

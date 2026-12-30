@@ -46,6 +46,11 @@ export default async function PaginaSolucion({ params }: { params: Params }) {
                 {palabras.join(" ")} <span className="gradtxt">{ultima}</span>
               </h1>
               <p className="max-w-[60ch] text-[clamp(1.05rem,2.2vw,1.25rem)] text-muted">{s.frase}</p>
+              {s.id === "tablero" && (
+                <Link href="/demos/academia" className="w-fit rounded-2xl border border-[#f0c9af] bg-white px-5 py-3 text-sm font-bold text-[#a93d00] hover:border-solar">
+                  ¿Buscas un tablero de inscripciones, mensualidades y alumnos? Prueba el demo de academias y gimnasios →
+                </Link>
+              )}
               <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
                 <span className="rounded-full border border-line2 bg-white px-[18px] py-2 text-[1.05rem] font-extrabold">
                   {s.precio}
