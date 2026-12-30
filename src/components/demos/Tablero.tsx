@@ -255,7 +255,7 @@ export default function Tablero({ narrar }: DemoProps) {
       </div>
 
       {/* Contadores */}
-      <div className="grid grid-cols-4 gap-2">
+      <div data-solverin="tablero-kpis" className="grid grid-cols-4 gap-2">
         {[
           { n: kpi.total, t: "Actividades", c: "#f4f2f0", b: "#27231f" },
           { n: kpi.proceso, t: "En proceso", c: "#ffcc7c", b: "#382818" },
@@ -291,7 +291,7 @@ export default function Tablero({ narrar }: DemoProps) {
           }}
           className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold text-white"
           style={{ background: AZUL }}
-          aria-expanded={alta}
+          aria-expanded={alta} data-solverin="tablero-nueva"
         >
           {alta ? "Cerrar" : "+ Nueva actividad"}
         </button>

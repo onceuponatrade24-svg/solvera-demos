@@ -125,7 +125,7 @@ export default function Academia({ narrar }: DemoProps) {
         </header>
         <div className="grid gap-4 p-3 sm:p-4">
           <nav aria-label="Módulos del demo" className="grid grid-cols-2 gap-1 rounded-2xl border border-[#e8e8e5] bg-white p-1 sm:grid-cols-4">
-            {VISTAS.map(v => <button type="button" key={v} aria-pressed={vista === v} onClick={() => navegar(v)} className={"min-h-11 rounded-xl px-2 py-2 text-xs font-bold " + (vista === v ? "bg-[#202321] text-white" : "text-[#60635f] hover:bg-[#f4f4f1]")}>{v}</button>)}
+            {VISTAS.map(v => <button type="button" key={v} data-solverin={v === "Inscripciones" ? "academia-inscripciones" : v === "Cobranza" ? "academia-cobranza" : undefined} aria-pressed={vista === v} onClick={() => navegar(v)} className={"min-h-11 rounded-xl px-2 py-2 text-xs font-bold " + (vista === v ? "bg-[#202321] text-white" : "text-[#60635f] hover:bg-[#f4f4f1]")}>{v}</button>)}
           </nav>
           <div className="grid grid-cols-2 gap-2">
             {[

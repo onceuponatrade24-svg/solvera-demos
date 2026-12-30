@@ -299,7 +299,7 @@ export default function Agenda({ narrar }: DemoProps) {
           </section>
 
           {/* 3. Hora */}
-          <section>
+          <section data-solverin="agenda-hora">
             <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: "#ffaf60" }}>3. HORA</p>
             <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
               {HORAS_AGENDA.map((h) => {
@@ -328,7 +328,7 @@ export default function Agenda({ narrar }: DemoProps) {
           </section>
 
           {/* 4. Datos */}
-          <section>
+          <section data-solverin="agenda-datos">
             <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: "#ffaf60" }}>4. TUS DATOS PARA CONFIRMACIÓN REAL</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Campo etiqueta="Tu nombre" error={nombre && !nombreOk ? "Escribe tu nombre" : null}>

@@ -47,7 +47,7 @@ export default function PaginasWeb() {
         <div className="wrap grid gap-6">
           <StoryFeature mission={getMission("web")!} title="Páginas web y tiendas en línea" />
           <div id="demo-interactivo" className="scroll-mt-6" />
-          <div className="grid gap-2">
+          <div data-solverin="web-clientes" className="grid gap-2">
             <div className="eyebrow">Clientes</div>
             <h2 className={H2}>Páginas que ya están trabajando</h2>
           </div>
@@ -61,7 +61,7 @@ export default function PaginasWeb() {
 
       <div className="peach-band py-14">
         <div className="wrap grid gap-6">
-          <div className="grid gap-2">
+          <div data-solverin="web-paquetes" className="grid gap-2">
             <div className="eyebrow">Paquetes</div>
             <h2 className={H2}>Paquetes y precios</h2>
             <p className="text-muted">Precios antes de IVA. Si necesitas factura, se suma el IVA.</p>
@@ -100,7 +100,7 @@ export default function PaginasWeb() {
 
       <div className="py-14">
         <div className="wrap grid gap-6">
-          <div className="grid gap-2">
+          <div data-solverin="web-muestras" className="grid gap-2">
             <div className="eyebrow">Muestras por giro</div>
             <h2 className={H2}>Así se vería la página de tu negocio</h2>
             <p className="text-muted">Negocios de ejemplo. Tu página lleva tu marca, tus fotos y tus textos.</p>

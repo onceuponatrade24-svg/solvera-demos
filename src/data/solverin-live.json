@@ -1,0 +1,42 @@
+{
+  "home": [
+    {"title":"¡Bienvenido a Demo World!","selector":".world-hero h1","tip":"Soy Solverín. Hoy vamos a convertir un problema de tu negocio en una misión que puedes probar de verdad.","fact":"En nuestro catálogo tienes siete soluciones interactivas, con datos de ejemplo.","mood":"happy","wait":false},
+    {"title":"Aquí eliges tu misión","selector":".world-categories","tip":"¿Qué quieres mejorar primero? Ventas y clientes, o la operación de tu equipo.","fact":"En Solvera adaptamos la tecnología a la manera de trabajar de cada negocio.","mood":"curious","wait":false},
+    {"title":"Mira y prueba","selector":"#ventas .world-card:first-child .world-card-foot","tip":"Abre una historia narrada o prueba directamente la solución. No necesitas contratar nada para explorar.","fact":"También ofrecemos un diagnóstico gratuito de treinta minutos para entender tu operación.","mood":"excited","wait":true}
+  ],
+  "web": [
+    {"title":"Páginas de clientes en operación","selector":"[data-solverin='web-clientes']","tip":"Abre uno de estos sitios para explorar su diseño y navegación.","fact":"El portafolio incluye seis páginas de clientes reales, entre ellas Gorilla Crown.","mood":"happy","wait":true},
+    {"title":"Compara paquetes","selector":"[data-solverin='web-paquetes']","tip":"Aquí puedes ver el alcance, precio, mantenimiento y tiempos de cada paquete.","fact":"Nuestra página web básica se anuncia desde cuatro mil novecientos pesos, antes de IVA.","mood":"curious","wait":false},
+    {"title":"Descubre tu giro","selector":"[data-solverin='web-muestras']","tip":"Explora una muestra de tu tipo de negocio; la marca y contenido se personalizan.","fact":"Tenemos veintitrés muestras por giro en este portafolio.","mood":"excited","wait":true}
+  ],
+  "asistente": [
+    {"title":"¡Todos los canales!","selector":"[aria-label='Canal']","tip":"Cambia entre WhatsApp, Instagram, Facebook o TikTok y mira cómo se adapta el chat.","fact":"El catálogo registra asistentes de Solvera en Gorilla Crown y Perfumería Frizzia.","mood":"happy","wait":true},
+    {"title":"Haz una pregunta real","selector":"[aria-label='Mensaje']","tip":"Escribe como si fueras un cliente o usa una pregunta rápida. Este asistente es una simulación.","fact":"La solución real se configura con tus precios, horarios, productos y preguntas frecuentes.","mood":"curious","wait":true},
+    {"title":"Mira lo que ve tu negocio","selector":"[data-solverin='asistente-insights']","tip":"Consulta el canal, temas y estado de atención. Si necesitas una persona, pide atención humana en el chat.","fact":"El asistente puede derivar conversaciones a tu equipo con su contexto.","mood":"excited","wait":false}
+  ],
+  "agenda": [
+    {"title":"Elige tu negocio","selector":"[aria-label='Elige un negocio']","tip":"Prueba un car wash, una estética o una clínica dental. Cada opción tiene servicios diferentes.","fact":"Adaptamos la agenda a tu marca, servicios y horarios reales.","mood":"happy","wait":true},
+    {"title":"Busca un horario libre","selector":"[data-solverin='agenda-hora']","tip":"Elige un día y una hora disponible. Los horarios ocupados aparecen bloqueados.","fact":"La solución confirma citas y manda recordatorios; así tu equipo no tiene que capturar cada cita a mano.","mood":"curious","wait":true},
+    {"title":"La confirmación está aquí","selector":"[data-solverin='agenda-datos']","tip":"Puedes revisar la confirmación sin enviar nada. Si decides completar y enviar el formulario, puede haber avisos reales.","fact":"El objetivo es conectar la reserva con el calendario del negocio.","mood":"focused","wait":true}
+  ],
+  "academia": [
+    {"title":"¡Elige tu giro!","selector":"[aria-label='Elige el tipo de negocio']","tip":"Toca música, idiomas o gimnasio. Las métricas cambian con el ejemplo.","fact":"Este demo reúne tres giros en una misma solución adaptada a cada uno.","mood":"happy","wait":true},
+    {"title":"De prospecto a alumno","selector":"[data-solverin='academia-inscripciones']","tip":"Entra a Inscripciones y registra un prospecto de ejemplo.","fact":"La solución conecta grupos, expedientes y seguimiento sin depender de varias hojas separadas.","mood":"curious","wait":true},
+    {"title":"Cobranza y asistencia","selector":"[data-solverin='academia-cobranza']","tip":"Abre Cobranza, prueba un pago simulado y revisa los indicadores. También puedes registrar asistencia.","fact":"La academia es ficticia: estos pagos y avisos no realizan cobros ni envíos reales.","mood":"excited","wait":true}
+  ],
+  "tablero": [
+    {"title":"Cada área tiene su espacio","selector":"[aria-label='Área']","tip":"Cambia de área para ver los pendientes de diferentes equipos.","fact":"El plan de mejora continua de Gorilla Crown se lleva en un tablero como este.","mood":"happy","wait":true},
+    {"title":"Agrega una actividad","selector":"[data-solverin='tablero-nueva']","tip":"Crea una actividad de ejemplo a mano, por voz o pegando una lista.","fact":"Cada tarea puede tener responsable, fecha compromiso y estado.","mood":"curious","wait":true},
+    {"title":"Todo el avance en una vista","selector":"[data-solverin='tablero-kpis']","tip":"Toca un indicador o usa la vista kanban. Así ves el estado de tu equipo.","fact":"El organizador tiene precio publicado de pago único, sin mensualidad.","mood":"excited","wait":true}
+  ],
+  "procesos": [
+    {"title":"Conecta las fuentes","selector":"[data-solverin='procesos-fuentes']","tip":"Selecciona una fuente y lee las facturas o pedidos de ejemplo.","fact":"Solvera diseñó un flujo de control de arribos para Gorilla Crown.","mood":"happy","wait":true},
+    {"title":"Pon tus reglas","selector":"[data-solverin='procesos-reglas']","tip":"Mueve los días de tránsito, aduana o colchón y compara las fechas.","fact":"Diseñamos reglas según el proceso real de cada empresa.","mood":"curious","wait":true},
+    {"title":"Revisa lo que requiere atención","selector":"[data-solverin='procesos-arribos']","tip":"Observa los arribos y excepciones en el archivo. Después puedes ver los avisos simulados.","fact":"Compras y almacén pueden recibir información distinta según lo que necesitan.","mood":"excited","wait":false}
+  ],
+  "sistema": [
+    {"title":"Cambia de rol","selector":"[data-solverin='sistema-perfil']","tip":"Elige un perfil para ver cómo cambia la aplicación según el puesto.","fact":"Este demo está inspirado en la aplicación de operaciones de Gorilla Crown, con datos ficticios.","mood":"curious","wait":true},
+    {"title":"Explora los módulos","selector":"[data-solverin='sistema-modulos']","tip":"Revisa compras, almacén o ventas según el perfil elegido. Cada área tiene sus herramientas.","fact":"La idea es que los módulos estén conectados en lugar de trabajar con archivos independientes.","mood":"focused","wait":true},
+    {"title":"Pregúntale al asistente interno","selector":"[data-solverin='sistema-asistente']","tip":"Abre el asistente de la operación y pregunta por los datos de ejemplo.","fact":"Los permisos y el acceso se diseñan según el puesto de cada usuario.","mood":"excited","wait":true}
+  ]
+}

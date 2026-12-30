@@ -1,0 +1,98 @@
+{
+  "home-1.mp3": {
+    "text": "¡Bienvenido a Demo World. Soy Solverín. Hoy vamos a convertir un problema de tu negocio en una misión que puedes probar de verdad. Dato curioso: En nuestro catálogo tienes siete soluciones interactivas, con datos de ejemplo.",
+    "seconds": 15.84
+  },
+  "home-2.mp3": {
+    "text": "Aquí eliges tu misión. ¿Qué quieres mejorar primero? Ventas y clientes, o la operación de tu equipo. Dato curioso: En Solvera adaptamos la tecnología a la manera de trabajar de cada negocio.",
+    "seconds": 13.2
+  },
+  "home-3.mp3": {
+    "text": "Mira y prueba. Abre una historia narrada o prueba directamente la solución. No necesitas contratar nada para explorar. Dato curioso: También ofrecemos un diagnóstico gratuito de treinta minutos para entender tu operación.",
+    "seconds": 16.51
+  },
+  "web-1.mp3": {
+    "text": "Páginas de clientes en operación. Abre uno de estos sitios para explorar su diseño y navegación. Dato curioso: El portafolio incluye seis páginas de clientes reales, entre ellas Gorilla Crown.",
+    "seconds": 13.8
+  },
+  "web-2.mp3": {
+    "text": "Compara paquetes. Aquí puedes ver el alcance, precio, mantenimiento y tiempos de cada paquete. Dato curioso: Nuestra página web básica se anuncia desde cuatro mil novecientos pesos, antes de IVA.",
+    "seconds": 14.98
+  },
+  "web-3.mp3": {
+    "text": "Descubre tu giro. Explora una muestra de tu tipo de negocio; la marca y contenido se personalizan. Dato curioso: Tenemos veintitrés muestras por giro en este portafolio.",
+    "seconds": 13.68
+  },
+  "asistente-1.mp3": {
+    "text": "¡Todos los canales. Cambia entre WhatsApp, Instagram, Facebook o TikTok y mira cómo se adapta el chat. Dato curioso: El catálogo registra asistentes de Solvera en Gorilla Crown y Perfumería Frizzia.",
+    "seconds": 14.26
+  },
+  "asistente-2.mp3": {
+    "text": "Haz una pregunta real. Escribe como si fueras un cliente o usa una pregunta rápida. Este asistente es una simulación. Dato curioso: La solución real se configura con tus precios, horarios, productos y preguntas frecuentes.",
+    "seconds": 16.42
+  },
+  "asistente-3.mp3": {
+    "text": "Mira lo que ve tu negocio. Consulta el canal, temas y estado de atención. Si necesitas una persona, pide atención humana en el chat. Dato curioso: El asistente puede derivar conversaciones a tu equipo con su contexto.",
+    "seconds": 15.72
+  },
+  "agenda-1.mp3": {
+    "text": "Elige tu negocio. Prueba un car wash, una estética o una clínica dental. Cada opción tiene servicios diferentes. Dato curioso: Adaptamos la agenda a tu marca, servicios y horarios reales.",
+    "seconds": 14.5
+  },
+  "agenda-2.mp3": {
+    "text": "Busca un horario libre. Elige un día y una hora disponible. Los horarios ocupados aparecen bloqueados. Dato curioso: La solución confirma citas y manda recordatorios; así tu equipo no tiene que capturar cada cita a mano.",
+    "seconds": 16.22
+  },
+  "agenda-3.mp3": {
+    "text": "La confirmación está aquí. Puedes revisar la confirmación sin enviar nada. Si decides completar y enviar el formulario, puede haber avisos reales. Dato curioso: El objetivo es conectar la reserva con el calendario del negocio.",
+    "seconds": 15.89
+  },
+  "academia-1.mp3": {
+    "text": "¡Elige tu giro. Toca música, idiomas o gimnasio. Las métricas cambian con el ejemplo. Dato curioso: Este demo reúne tres giros en una misma solución adaptada a cada uno.",
+    "seconds": 13.75
+  },
+  "academia-2.mp3": {
+    "text": "De prospecto a alumno. Entra a Inscripciones y registra un prospecto de ejemplo. Dato curioso: La solución conecta grupos, expedientes y seguimiento sin depender de varias hojas separadas.",
+    "seconds": 13.58
+  },
+  "academia-3.mp3": {
+    "text": "Cobranza y asistencia. Abre Cobranza, prueba un pago simulado y revisa los indicadores. También puedes registrar asistencia. Dato curioso: La academia es ficticia: estos pagos y avisos no realizan cobros ni envíos reales.",
+    "seconds": 17.02
+  },
+  "tablero-1.mp3": {
+    "text": "Cada área tiene su espacio. Cambia de área para ver los pendientes de diferentes equipos. Dato curioso: El plan de mejora continua de Gorilla Crown se lleva en un tablero como este.",
+    "seconds": 12.58
+  },
+  "tablero-2.mp3": {
+    "text": "Agrega una actividad. Crea una actividad de ejemplo a mano, por voz o pegando una lista. Dato curioso: Cada tarea puede tener responsable, fecha compromiso y estado.",
+    "seconds": 13.13
+  },
+  "tablero-3.mp3": {
+    "text": "Todo el avance en una vista. Toca un indicador o usa la vista kanban. Así ves el estado de tu equipo. Dato curioso: El organizador tiene precio publicado de pago único, sin mensualidad.",
+    "seconds": 15.14
+  },
+  "procesos-1.mp3": {
+    "text": "Conecta las fuentes. Selecciona una fuente y lee las facturas o pedidos de ejemplo. Dato curioso: Solvera diseñó un flujo de control de arribos para Gorilla Crown.",
+    "seconds": 12.79
+  },
+  "procesos-2.mp3": {
+    "text": "Pon tus reglas. Mueve los días de tránsito, aduana o colchón y compara las fechas. Dato curioso: Diseñamos reglas según el proceso real de cada empresa.",
+    "seconds": 11.04
+  },
+  "procesos-3.mp3": {
+    "text": "Revisa lo que requiere atención. Observa los arribos y excepciones en el archivo. Después puedes ver los avisos simulados. Dato curioso: Compras y almacén pueden recibir información distinta según lo que necesitan.",
+    "seconds": 14.95
+  },
+  "sistema-1.mp3": {
+    "text": "Cambia de rol. Elige un perfil para ver cómo cambia la aplicación según el puesto. Dato curioso: Este demo está inspirado en la aplicación de operaciones de Gorilla Crown, con datos ficticios.",
+    "seconds": 13.3
+  },
+  "sistema-2.mp3": {
+    "text": "Explora los módulos. Revisa compras, almacén o ventas según el perfil elegido. Cada área tiene sus herramientas. Dato curioso: La idea es que los módulos estén conectados en lugar de trabajar con archivos independientes.",
+    "seconds": 16.3
+  },
+  "sistema-3.mp3": {
+    "text": "Pregúntale al asistente interno. Abre el asistente de la operación y pregunta por los datos de ejemplo. Dato curioso: Los permisos y el acceso se diseñan según el puesto de cada usuario.",
+    "seconds": 13.42
+  }
+}
