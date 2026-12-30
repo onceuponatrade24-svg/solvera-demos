@@ -24,6 +24,7 @@ type Speech={key:string;serial:number;duration:number;elapsed:number;attempted:b
 const TOURS=toursRaw as Record<string,TourStep[]>;
 const CLIPS=captionsRaw as Record<string,Clip>;
 const NEXT_KEY="solverin-cinematic-next";
+const PROFESSIONAL_WELCOME_KEY="solverin-professional-welcomed";
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(n,Math.max(a,b)));
 
 function size(){return window.innerWidth<700?120:174;}
@@ -123,7 +124,7 @@ export function SolverinWalk({context,chatOpen,onChat,professional=false}:{conte
     beginSpeech("intro",withVoice);
     move(dock(0));
   },[beginSpeech,context,move,stopSpeech]);
-  const toIdle=useCallback(()=>{stopSpeech();setMode(professional?"hidden":"idle");setPaused(false);pausedRef.current=false;setFull(false);setHighlight(null);setCheer(false);target.current=null;move(dock(0));},[move,stopSpeech,professional]);
+  const toIdle=useCallback(()=>{stopSpeech();setMode("idle");setPaused(false);pausedRef.current=false;setFull(false);setHighlight(null);setCheer(false);target.current=null;move(dock(0));},[move,stopSpeech,professional]);
   const enterStep=useCallback((n:number)=>{stopSpeech();setHighlight(null);setIndex(n);indexRef.current=n;setMode("tour");paroleStarted.current="";setArrived(false);},[stopSpeech]);
   const advance=useCallback(()=>{
     if(modeRef.current!=="tour"||pausedRef.current)return;
@@ -141,7 +142,12 @@ export function SolverinWalk({context,chatOpen,onChat,professional=false}:{conte
     const initial=dock(0);position.current={x:-size()*.28,y:initial.y};
     if(actor.current)actor.current.style.transform=`translate3d(${position.current.x}px,${position.current.y}px,0)`;
     if(handoff?.route===context){setSound(handoff.sound);soundRef.current=handoff.sound;setFull(handoff.full);fullRef.current=handoff.full;setMode("tour");setArrived(false);}
-    else if(professional){setSound(false);soundRef.current=false;setFull(false);fullRef.current=false;setMode("hidden");position.current=initial;}
+    else if(professional){
+      setSound(false);soundRef.current=false;setFull(false);fullRef.current=false;
+      let welcomed=false;try{welcomed=sessionStorage.getItem(PROFESSIONAL_WELCOME_KEY)==="1";sessionStorage.setItem(PROFESSIONAL_WELCOME_KEY,"1");}catch{}
+      if(welcomed){position.current=initial;setMode("idle");move(initial);}
+      else{setMode("welcome");paroleStarted.current="welcome";move(initial);beginSpeech("intro",false);}
+    }
     else{setSound(false);soundRef.current=false;setFull(false);fullRef.current=false;setMode("welcome");paroleStarted.current="welcome";move(initial);beginSpeech("intro",false);}
     return()=>{stopSpeech();if(cheerTimer.current)clearTimeout(cheerTimer.current);};
   },[context,move,stopSpeech,beginSpeech,professional]);
@@ -256,7 +262,7 @@ export function SolverinWalk({context,chatOpen,onChat,professional=false}:{conte
           const wait=steps[indexRef.current]?.wait?4200:1300;
           skipTimer.current=window.setTimeout(()=>{if(!pausedRef.current&&!openRef.current)advance();},wait);
         }else if(m==="outro"){
-          setMode(professional?"hidden":"done");setCheer(false);
+          setMode("done");setCheer(false);
           if(fullRef.current&&nextMission)nextTimer.current=window.setTimeout(()=>{if(!pausedRef.current&&!openRef.current)goNext();},2700);
         }
         return;
@@ -281,9 +287,9 @@ export function SolverinWalk({context,chatOpen,onChat,professional=false}:{conte
     if(s){if(professional&&CLIPS[s.key]?.cues.some(c=>/misi[oó]n/i.test(c.text)))return;s.waiting=true;s.waitingAt=performance.now();p.src="/world/cinematico/"+s.key+".mp3?v=chatterbox-20261230";try{p.currentTime=s.elapsed;}catch{}void p.play().then(()=>{if(speech.current===s){s.audioOk=true;s.waiting=false;}}).catch(()=>{if(speech.current===s)s.waiting=false;setAudioBlocked(true);});}
     else if(mode==="idle"||mode==="welcome"){startTour(true,context==="home");}
   };
-  const openChat=()=>{pause();onChat();};
+  const openChat=()=>{if(professional&&(modeRef.current==="welcome"||modeRef.current==="idle")){stopSpeech();setMode("idle");}pause();onChat();};
   useEffect(()=>{
-    const begin=()=>startTour(true,!professional&&context==="home");const stop=()=>{pause();};
+    const begin=()=>startTour(true,context==="home");const stop=()=>{pause();};
     window.addEventListener("solverin:tour-start",begin);window.addEventListener("solverin:pause",stop);
     return()=>{window.removeEventListener("solverin:tour-start",begin);window.removeEventListener("solverin:pause",stop);};
   },[context,startTour,pause,professional]);
@@ -296,7 +302,7 @@ export function SolverinWalk({context,chatOpen,onChat,professional=false}:{conte
   const actorStyle={transform:`translate3d(${position.current.x}px,${position.current.y}px,0)`};
   return <>
     <audio ref={audio} preload="none" onError={()=>{if(speech.current){speech.current.audioOk=false;speech.current.waiting=false;}setAudioBlocked(true);}}/>
-    {ready&&!chatOpen&&mode!=="hidden"&&<div className="sv-cine-layer" data-mode={mode} aria-label="Solverín, personaje 3D" data-step={mode==="tour"?index+1:undefined}>
+    {ready&&!chatOpen&&mode!=="hidden"&&<div className="sv-cine-layer" data-mode={mode} data-professional={professional?"true":undefined} aria-label="Solverín, personaje 3D" data-step={mode==="tour"?index+1:undefined}>
       {mode==="tour"&&highlight&&arrived&&<div className="sv-cine-highlight" aria-hidden="true" style={{left:highlight.x,top:highlight.y,width:highlight.w,height:highlight.h}}/>}
       <div ref={actor} className="sv-cine-actor" style={actorStyle}>
         <button type="button" className="sv-cine-character" aria-label="Pregúntale a Solverín" onClick={openChat}>
@@ -307,11 +313,11 @@ export function SolverinWalk({context,chatOpen,onChat,professional=false}:{conte
       </div>
       <div className={"sv-cine-caption"+(caption?" sv-caption-visible":"")} aria-live="polite"><span key={lastCaption}>{lastCaption}</span></div>
       <div className="sv-cine-controls" aria-label="Controles de la experiencia">
-        {active?<><span className="sv-cine-status">{mode==="tour"?`Paso ${index+1}/${steps.length}`:mode==="done"?"Siguiente demo…":"Solverín"}</span><button type="button" title={paused?"Reanudar":"Pausar"} aria-label={paused?"Reanudar recorrido":"Pausar recorrido"} onClick={paused?resume:pause}>{paused?"▶":"Ⅱ"}</button><button type="button" title={sound?"Silenciar":"Activar voz"} aria-label={sound?"Silenciar voz":"Activar voz"} onClick={toggleVoice}>{sound?"♪":"♩"}</button><button type="button" aria-label="Terminar recorrido" title="Terminar recorrido" onClick={toIdle}>×</button></>:<><button className="sv-cine-start" type="button" onClick={()=>startTour(true,context==="home")}>▶ {context==="home"?"Tour completo con voz":"Explorar con voz"}</button><button type="button" aria-label="Iniciar recorrido sin voz" title="Recorrido sin voz" onClick={()=>startTour(false,context==="home")}>▶♩</button><button type="button" aria-label="Preguntar a Solverín" title="Pregúntame" onClick={openChat}>?</button><button type="button" aria-label="Ocultar a Solverín" title="Ocultar" onClick={()=>{stopSpeech();setMode("hidden");}}>×</button></>}
+        {active?<><span className="sv-cine-status">{mode==="tour"?`Paso ${index+1}/${steps.length}`:mode==="done"?"Siguiente demo…":"Solverín"}</span><button type="button" title={paused?"Reanudar":"Pausar"} aria-label={paused?"Reanudar recorrido":"Pausar recorrido"} onClick={paused?resume:pause}>{paused?"▶":"Ⅱ"}</button><button type="button" title={sound?"Silenciar":"Activar voz"} aria-label={sound?"Silenciar voz":"Activar voz"} onClick={toggleVoice}>{sound?"♪":"♩"}</button><button type="button" aria-label="Terminar recorrido" title="Terminar recorrido" onClick={toIdle}>×</button></>:<><button className="sv-cine-start" type="button" onClick={()=>startTour(true,context==="home")}>▶ {context==="home"?(professional?"Recorrido guiado con voz":"Tour completo con voz"):"Explorar con voz"}</button><button type="button" aria-label="Iniciar recorrido sin voz" title="Recorrido sin voz" onClick={()=>startTour(false,context==="home")}>▶♩</button><button type="button" aria-label="Preguntar a Solverín" title="Pregúntame" onClick={openChat}>?</button><button type="button" aria-label="Ocultar a Solverín" title="Ocultar" onClick={()=>{stopSpeech();setMode("hidden");}}>×</button></>}
         {audioBlocked&&sound&&<span className="sv-cine-sound-hint">Toca ♪ para escuchar</span>}
       </div>
       {mode==="done"&&!active&&nextMission&&<button type="button" className="sv-cine-next" onClick={()=>{pausedRef.current=false;goNext();}}>Siguiente demo ↗</button>}
     </div>}
-    {ready&&!chatOpen&&mode==="hidden"&&<button type="button" className="sv-cine-unhide" onClick={()=>{if(professional){onChat();return;}setMode("welcome");paroleStarted.current="";move(dock(0));}}>{professional?"Pregúntale a Solverín":"Solverín ↗"}</button>}
+    {ready&&!chatOpen&&mode==="hidden"&&<button type="button" className="sv-cine-unhide" onClick={()=>{if(professional){setPaused(false);pausedRef.current=false;setMode("idle");move(dock(0));return;}setMode("welcome");paroleStarted.current="";move(dock(0));}}>{professional?"Mostrar a Solverín":"Solverín ↗"}</button>}
   </>;
 }
