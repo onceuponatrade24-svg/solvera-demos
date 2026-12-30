@@ -1,5 +1,5 @@
 import { StoryFeature } from "@/components/WorldStory";
-import { getMission } from "@/data/world";
+import { getProfessionalStory } from "@/data/world";
 import { VideoDemo } from "@/components/VideoDemo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -29,7 +29,7 @@ export default async function PaginaSolucion({ params }: { params: Params }) {
   const s = buscarSolucion((await params).solucion);
   if (!s) notFound();
 
-  const mission = getMission(s.id);
+  const mission = getProfessionalStory(s.id);
   const palabras = s.nombre.split(" ");
   const ultima = palabras.pop();
 

@@ -1,7 +1,7 @@
 {
   "home": [
-    {"title":"¡Bienvenido a Demo World!","selector":".world-hero h1","tip":"Soy Solverín. Hoy vamos a convertir un problema de tu negocio en una misión que puedes probar de verdad.","fact":"En nuestro catálogo tienes siete soluciones interactivas, con datos de ejemplo.","mood":"happy","wait":false},
-    {"title":"Aquí eliges tu misión","selector":".world-categories","tip":"¿Qué quieres mejorar primero? Ventas y clientes, o la operación de tu equipo.","fact":"En Solvera adaptamos la tecnología a la manera de trabajar de cada negocio.","mood":"curious","wait":false},
+    {"title":"Bienvenido a Solvera Labs","selector":".world-hero h1","tip":"Soy Solverín. Veamos qué solución necesita tu negocio.","fact":"En nuestro catálogo tienes siete soluciones interactivas, con datos de ejemplo.","mood":"happy","wait":false},
+    {"title":"Aquí eliges tu solución","selector":".world-categories","tip":"¿Qué quieres mejorar primero? Ventas y clientes, o la operación de tu equipo.","fact":"En Solvera adaptamos la tecnología a la manera de trabajar de cada negocio.","mood":"curious","wait":false},
     {"title":"Mira y prueba","selector":"#ventas .world-card:first-child .world-card-foot","tip":"Abre una historia narrada o prueba directamente la solución. No necesitas contratar nada para explorar.","fact":"También ofrecemos un diagnóstico gratuito de treinta minutos para entender tu operación.","mood":"excited","wait":true}
   ],
   "web": [

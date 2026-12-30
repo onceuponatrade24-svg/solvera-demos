@@ -34,19 +34,19 @@ const PERFILES: { rol: Rol; persona: string; app: string; lema: string }[] = [
   { rol: "direccion", persona: "mariana", app: "Centro de Operaciones", lema: "Toda la empresa en una pantalla" },
   { rol: "gerente", persona: "hector", app: "Pit Control", lema: "Objetivos y avance del equipo" },
   { rol: "supervisor", persona: "paola", app: "Validación", lema: "Revisa el trabajo y da ingresos" },
-  { rol: "almacen", persona: "ivan", app: "Field", lema: "Misiones del día en el celular" },
+  { rol: "almacen", persona: "ivan", app: "Field", lema: "Actividades del día en el celular" },
   { rol: "ventas", persona: "andrea", app: "Connect", lema: "Cotiza en 3 paquetes" },
 ];
 const MODULOS: Record<Rol, string[]> = {
   direccion: ["Centro de Operaciones", "Pagos a proveedores", "Ventas"],
   gerente: ["Tablero", "Nuevo objetivo"],
   supervisor: ["Validar reportes", "Recepción"],
-  almacen: ["Inicio", "Mis misiones"],
+  almacen: ["Inicio", "Mis actividades"],
   ventas: ["Cotizar", "Mis cotizaciones"],
 };
 const ICONO_MOD: Record<string, string> = {
   "Centro de Operaciones": "🏁", "Pagos a proveedores": "🧾", Ventas: "🛒", Tablero: "📊", "Nuevo objetivo": "🎯",
-  "Validar reportes": "✅", Recepción: "📦", Inicio: "🏠", "Mis misiones": "🏆", Cotizar: "🧮", "Mis cotizaciones": "📄",
+  "Validar reportes": "✅", Recepción: "📦", Inicio: "🏠", "Mis actividades": "☷", Cotizar: "🧮", "Mis cotizaciones": "📄",
 };
 
 const UBICACIONES_INI: Ubicacion[] = [
@@ -183,7 +183,7 @@ export default function Sistema({ narrar }: DemoProps) {
       Ventas: "Cada cotización que arma Ventas aparece aquí al momento, con su monto.",
       "Nuevo objetivo": "El gerente asigna objetivos con puntos y fecha compromiso. Le llegan al celular de la persona.",
       Recepción: "Lo que viene en camino. Al dar ingreso, el inventario sube solo.",
-      "Mis misiones": "Cada persona ve sus objetivos de la semana y cuántos puntos lleva.",
+      "Mis actividades": "Cada persona ve sus objetivos de la semana y cuántos puntos lleva.",
       "Mis cotizaciones": "Historial de cotizaciones de este vendedor.",
     };
     if (textos[m]) narrar(textos[m]);
@@ -227,7 +227,7 @@ export default function Sistema({ narrar }: DemoProps) {
       narrar(`Aprobado. ${corto(rep.de)} sumó ${obj?.puntos ?? 0} puntos, el inventario se ajustó y el tablero del gerente y de dirección ya cambió, sin que nadie mande reportes.`);
     } else {
       evento(`Paola regresó ${rep.titulo} a ${corto(rep.de)}`, "↩️");
-      narrar(`Regresado con nota. A ${corto(rep.de)} le aparece de nuevo en sus misiones con lo que tiene que corregir.`);
+      narrar(`Regresado con nota. A ${corto(rep.de)} le aparece de nuevo en sus actividades con lo que tiene que corregir.`);
     }
   }
 
@@ -255,7 +255,7 @@ export default function Sistema({ narrar }: DemoProps) {
   function nuevoObjetivo(o: Omit<Objetivo, "id" | "estado">) {
     setObjetivos((os) => [...os, { ...o, id: `o${Date.now()}`, estado: "pendiente" }]);
     evento(`Héctor asignó "${o.titulo}" a ${corto(o.para)}`, "🎯");
-    narrar(`Objetivo asignado. A ${corto(o.para)} le llegó el aviso al celular y ya lo ve en sus misiones con ${o.puntos} puntos en juego.`);
+    narrar(`Objetivo asignado. A ${corto(o.para)} le llegó el aviso al celular y ya lo ve en sus actividades con ${o.puntos} puntos asignados.`);
   }
 
   function guardarCotizacion(c: Cotizacion) {
@@ -521,12 +521,12 @@ export default function Sistema({ narrar }: DemoProps) {
               narrar={narrar}
               onEnviar={enviarConteo}
               onReportar={reportarRapido}
-              irMisiones={() => irModulo("Mis misiones")}
+              irMisiones={() => irModulo("Mis actividades")}
             />
           )}
 
-          {modulo === "Mis misiones" && (
-            <Tarjeta titulo={`Misiones de ${yo.nombre.split(" ")[0]}`} sub={`${puntosDe(yo.id)} de ${metaDe(yo.id)} puntos validados.`}>
+          {modulo === "Mis actividades" && (
+            <Tarjeta titulo={`Actividades de ${yo.nombre.split(" ")[0]}`} sub={`${puntosDe(yo.id)} de ${metaDe(yo.id)} puntos validados.`}>
               {objetivos.filter((o) => o.para === yo.id).map((o) => (
                 <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] p-2.5 text-sm">
                   <div className="min-w-0">
@@ -727,7 +727,7 @@ function Field({ yo, objetivos, ubic, puntos, meta, narrar, onEnviar, onReportar
     { icono: "📦", t: conteo ? "Contar mi pasillo" : "Sin conteos", sub: conteo?.posiciones?.join(" · "), on: () => { if (conteo) { setModo("contar"); narrar("Conteo cíclico paso a paso: una ubicación a la vez. El sistema compara contra lo que dice el inventario."); } else narrar("No tienes conteos pendientes."); } },
     { icono: "📍", t: "Cambiar de lugar", on: () => { setModo("mover"); narrar("Si mueves una pieza, se registra de dónde a dónde. Nadie la pierde."); } },
     { icono: "🚨", t: "Reportar no cuadra", on: () => { setModo("reportar"); narrar("Cuando algo no cuadra se reporta aquí, con ubicación, en lugar de decirlo de pasada."); } },
-    { icono: "🏆", t: `Mis misiones (${objetivos.length - hechas})`, on: irMisiones },
+    { icono: "☷", t: `Mis actividades (${objetivos.length - hechas})`, on: irMisiones },
   ];
 
   return (
@@ -735,7 +735,7 @@ function Field({ yo, objetivos, ubic, puntos, meta, narrar, onEnviar, onReportar
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="rounded-2xl border border-[#ff7a00]/50 bg-[var(--card)] p-3">
           <p className="font-[family-name:var(--font-condensada)] text-2xl font-bold">¡Qué tal, {yo.nombre.split(" ")[0]}!</p>
-          <p className="text-xs text-[var(--mu)]">Tus misiones de la semana</p>
+          <p className="text-xs text-[var(--mu)]">Tus actividades de la semana</p>
           <Anillo valor={hechas} total={objetivos.length} />
           {conteo && (
             <button type="button" onClick={() => setModo("contar")} className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#ff7a00]/40 bg-[#ff7a00]/10 p-2 text-left">
@@ -753,7 +753,7 @@ function Field({ yo, objetivos, ubic, puntos, meta, narrar, onEnviar, onReportar
               key={a.t}
               type="button"
               onClick={a.on}
-              className={`${a.t.startsWith("Mis misiones") ? "col-span-2 " : ""}flex min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center transition active:scale-[.97] ${a.pri ? "border-transparent bg-gradient-to-b from-[#ff9a2e] to-[#ff7a00] text-white shadow-[0_10px_24px_-10px_#ff7a00]" : "border-[var(--line)] bg-[var(--card)]"}`}
+              className={`${a.t.startsWith("Mis actividades") ? "col-span-2 " : ""}flex min-h-[92px] flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center transition active:scale-[.97] ${a.pri ? "border-transparent bg-gradient-to-b from-[#ff9a2e] to-[#ff7a00] text-white shadow-[0_10px_24px_-10px_#ff7a00]" : "border-[var(--line)] bg-[var(--card)]"}`}
             >
               <span className="text-3xl" aria-hidden>{a.icono}</span>
               <span className="font-[family-name:var(--font-condensada)] text-lg font-bold leading-none">{a.t}</span>
