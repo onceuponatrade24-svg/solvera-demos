@@ -104,7 +104,7 @@ export default function Inicio() {
                         <Link href={`/demos/${s.id}`} className="block h-full w-full" tabIndex={-1} aria-hidden="true">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={`/previews/${s.id}.webp`}
+                          src={s.id === "academia" ? "/previews/academia.svg" : `/previews/${s.id}.webp`}
                           alt={`Vista previa del demo ${s.nombre}`}
                           loading="lazy"
                           className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"

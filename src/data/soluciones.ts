@@ -62,6 +62,37 @@ export const PAGINAS_WEB = {
 
 export const SOLUCIONES: Solucion[] = [
   {
+    id: "academia",
+    icono: "agenda",
+    grupo: "Educación y bienestar",
+    nombre: "Gestión de academias y gimnasios",
+    frase: "Inscripciones, mensualidades, asistencia y seguimiento de alumnos o socios en un solo lugar.",
+    tarjeta: "Prueba el tablero de una escuela de música, centro de idiomas o gimnasio. Registra inscripciones, pagos y asistencia.",
+    precio: "A la medida",
+    notaPrecio: "cotización según módulos y necesidades",
+    pruebalo: "Elige tu giro, confirma una inscripción, registra un pago simulado y revisa cómo se actualiza el tablero.",
+    narracionInicial: "Estás viendo una academia ficticia. Dirección puede consultar alumnos, cobros pendientes, asistencia y prospectos. Cambia de giro para ver ejemplos de idiomas y fitness.",
+    queEs: "Un sistema de gestión adaptado a academias, estudios y gimnasios: reúne prospectos, alumnos o socios, grupos, mensualidades y asistencia para dar seguimiento desde un solo tablero.",
+    comoFunciona: [
+      "Registras interesados, eliges grupo y confirmas la inscripción cuando estén listos.",
+      "El tablero muestra mensualidades pagadas y vencidas. Registras pagos y preparas recordatorios.",
+      "Tu equipo lleva asistencia y notas por alumno; dirección ve indicadores actualizados.",
+    ],
+    paraQuien: "Academias de música y arte, escuelas de idiomas, gimnasios, estudios de Pilates y centros de capacitación.",
+    incluye: [
+      "Inscripciones y expedientes de alumnos o socios",
+      "Control de mensualidades y saldos",
+      "Asistencia y seguimiento individual",
+      "Indicadores para dirección",
+      "Personalización de grupos, horarios y cuotas",
+    ],
+    whatsapp: "Hola, vi el demo de academias y gimnasios de Solvera Labs y quiero un diagnóstico gratuito",
+    video: null,
+    demoReal: null,
+    caso: { etiqueta: "Demostración:", texto: "datos ficticios y acciones simuladas, sin cobros ni mensajes reales." },
+  },
+
+  {
     id: "asistente",
     icono: "asistente",
     grupo: "Automatización",
