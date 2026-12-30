@@ -11,9 +11,9 @@ import { MENSAJE_DIAGNOSTICO, MENSAJE_GENERAL, waLink } from "@/lib/whatsapp";
 import "./professional.css";
 
 export const metadata: Metadata = {
-  title: "Soluciones digitales interactivas · Solvera Labs",
-  description: "Explora nuestras soluciones para ventas, atención al cliente y operaciones. Prueba demostraciones reales antes de decidir.",
-  ...professionalShare("Soluciones digitales · Solvera Labs", "Conoce cómo la tecnología puede simplificar tu operación. Explora siete soluciones y solicita un diagnóstico."),
+  title: "Inteligencia artificial y automatización · Solvera Labs",
+  description: "Soluciones de inteligencia artificial, automatización y desarrollo digital para empresas. Explora demos interactivas antes de decidir.",
+  ...professionalShare("Inteligencia artificial para tu negocio · Solvera Labs", "Creamos asistentes con IA, automatización de procesos, páginas web y sistemas a la medida. Explora nuestras soluciones."),
 };
 
 export default function Inicio() {
@@ -31,9 +31,9 @@ export default function Inicio() {
           </header>
           <section className="world-hero">
             <div className="world-hero-copy">
-              <div className="world-kicker"><span className="world-dot"/> TECNOLOGÍA QUE TRABAJA CONTIGO</div>
-              <h1>Imagina lo que tu negocio podría <span className="gradtxt">hacer mejor.</span></h1>
-              <p>Menos tareas repetitivas, mejor atención y una operación conectada. Conoce nuestras soluciones con demostraciones interactivas y visualiza cómo funcionarían en tu empresa.</p>
+              <div className="world-kicker"><span className="world-dot"/> IA Y AUTOMATIZACIÓN PARA EMPRESAS</div>
+              <h1>Inteligencia artificial <span className="gradtxt">para tu negocio.</span></h1>
+              <p>Creamos asistentes con IA, automatizaciones, páginas web y sistemas a la medida. Descubre cómo puedes mejorar la atención, reducir tareas repetitivas y conectar tu operación.</p>
               <div className="world-hero-actions">
                 <a className="world-cta" href="#soluciones">Explorar soluciones ↓</a>
                 <a className="world-secondary" href={waLink(MENSAJE_DIAGNOSTICO)} target="_blank" rel="noopener">Diagnóstico gratuito ↗</a>
