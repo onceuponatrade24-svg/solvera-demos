@@ -1,3 +1,5 @@
+import { StoryFeature } from "@/components/WorldStory";
+import { getMission } from "@/data/world";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/Header";
@@ -43,6 +45,8 @@ export default function PaginasWeb() {
 
       <div className="py-14">
         <div className="wrap grid gap-6">
+          <StoryFeature mission={getMission("web")!} title="Páginas web y tiendas en línea" />
+          <div id="demo-interactivo" className="scroll-mt-6" />
           <div className="grid gap-2">
             <div className="eyebrow">Clientes</div>
             <h2 className={H2}>Páginas que ya están trabajando</h2>

@@ -1,3 +1,5 @@
+import { StoryFeature } from "@/components/WorldStory";
+import { getMission } from "@/data/world";
 import { VideoDemo } from "@/components/VideoDemo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,6 +29,7 @@ export default async function PaginaSolucion({ params }: { params: Params }) {
   const s = buscarSolucion((await params).solucion);
   if (!s) notFound();
 
+  const mission = getMission(s.id);
   const palabras = s.nombre.split(" ");
   const ultima = palabras.pop();
 
@@ -64,6 +67,8 @@ export default async function PaginaSolucion({ params }: { params: Params }) {
 
       <div className="pb-16 pt-8">
         <div className="wrap">
+          {mission && <StoryFeature mission={mission} title={s.nombre} />}
+          <div id="demo-interactivo" className="scroll-mt-6" />
           <div className="split">
             {/* 2-4. Pruébalo, demo y "Qué está pasando" */}
             <DemoStage solucion={s} />
@@ -104,7 +109,7 @@ export default async function PaginaSolucion({ params }: { params: Params }) {
 
             {/* 6. Video: se agrega en el paso 3 (no aparece mientras no exista) */}
             <div style={{ gridArea: "video" }} hidden={!s.video}>
-              {s.video && <VideoDemo video={s.video} titulo={s.nombre} />}
+              {s.video && <VideoDemo video={s.video} titulo={`Presentación original: ${s.nombre}`} />}
             </div>
 
             {/* 7-8. WhatsApp y caso real */}

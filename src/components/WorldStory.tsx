@@ -1,0 +1,56 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import type { Mission } from "@/data/world";
+
+export function StoryButton({ mission, title, className = "" }: { mission: Mission; title: string; className?: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(false);
+  const open = () => {
+    setError(false);
+    setLoaded(true);
+    dialog.current?.showModal();
+  };
+  const close = () => {
+    video.current?.pause();
+    dialog.current?.close();
+  };
+  return <>
+    <button type="button" className={className || "world-story-btn"} onClick={open} aria-label={`Ver historia: ${title}`}>
+      <span aria-hidden="true" className="world-play-small">▶</span> Ver historia
+    </button>
+    <dialog ref={dialog} className="world-dialog" aria-labelledby={`story-title-${mission.id}`} onClose={() => { video.current?.pause(); setLoaded(false); }} onClick={e => { if (e.target === dialog.current) close(); }}>
+      <div className="world-dialog-inner">
+        <div className="world-dialog-top"><span>HISTORIA {mission.number} / 07</span><button type="button" onClick={close} autoFocus aria-label="Cerrar historia">×</button></div>
+        <h2 id={`story-title-${mission.id}`}>{title}</h2>
+        {loaded && !error && <video ref={video} key={mission.id} src={mission.video} poster={mission.poster} autoPlay controls playsInline preload="metadata" onError={() => setError(true)} aria-label={`Historia animada de ${title}`} />}
+        {error && <div className="world-video-error">El video no se pudo cargar. Puedes leer los pasos y probar el demo.</div>}
+        <p>{mission.outcome}</p>
+        <Link href={mission.route} className="world-cta" onClick={close}>Probar demo interactivo <span aria-hidden="true">↗</span></Link>
+      </div>
+    </dialog>
+  </>;
+}
+
+export function StoryFeature({ mission, title }: { mission: Mission; title: string }) {
+  return <section className="world-feature" aria-labelledby={`feature-${mission.id}`}>
+    <div className="world-feature-art">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={mission.poster} alt={`Ilustración de la historia: ${title}`} loading="lazy" />
+      <span className="world-feature-tag">DEMO WORLD · {mission.number}</span>
+    </div>
+    <div className="world-feature-copy">
+      <span className="world-kicker">MICROHISTORIA · {mission.category}</span>
+      <h2 id={`feature-${mission.id}`}>{mission.hook}</h2>
+      <p>{mission.situation} <strong>{mission.outcome}</strong></p>
+      <ol>{mission.beats.map((beat,i)=><li key={beat}><span>0{i+1}</span>{beat}</li>)}</ol>
+      <div className="world-feature-actions">
+        <StoryButton mission={mission} title={title}/>
+        <a className="world-cta" href="#demo-interactivo">Pruébalo tú mismo ↓</a>
+      </div>
+    </div>
+  </section>;
+}
