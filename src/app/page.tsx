@@ -1,3 +1,4 @@
+import { professionalShare } from "@/data/professional-share";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -12,7 +13,7 @@ import "./professional.css";
 export const metadata: Metadata = {
   title: "Soluciones digitales interactivas · Solvera Labs",
   description: "Explora nuestras soluciones para ventas, atención al cliente y operaciones. Prueba demostraciones reales antes de decidir.",
-  openGraph: { title: "Soluciones digitales · Solvera Labs", description: "Conoce cómo la tecnología puede simplificar tu operación. Explora siete soluciones y solicita un diagnóstico.", images: ["/world/pro/hero.webp"], locale: "es_MX", type: "website" },
+  ...professionalShare("Soluciones digitales · Solvera Labs", "Conoce cómo la tecnología puede simplificar tu operación. Explora siete soluciones y solicita un diagnóstico."),
 };
 
 export default function Inicio() {
