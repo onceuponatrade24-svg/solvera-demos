@@ -1,495 +1,495 @@
 {
   "intro": {
-    "duration": 11.88,
+    "duration": 10.272,
     "cues": [
       {
-        "start": 0.12,
-        "end": 4.605,
+        "start": 0.13,
+        "end": 3.226,
         "text": "¡Qué gusto verte! Soy Solverín, tu guía de Solvera Labs."
       },
       {
-        "start": 4.945,
-        "end": 8.219,
+        "start": 3.546,
+        "end": 7.786,
         "text": "Vamos a descubrir cómo puede mejorar tu negocio."
       },
       {
-        "start": 8.559,
-        "end": 11.531,
+        "start": 8.106,
+        "end": 9.895,
         "text": "Elige una misión y te acompaño."
       }
     ]
   },
   "home-1": {
-    "duration": 12.528,
+    "duration": 7.584,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.663,
+        "end": 2.73,
         "text": "¡Soy Solverín! Vamos a convertir tu problema en una misión."
       },
       {
-        "start": 5.003,
-        "end": 9.218,
+        "start": 2.845,
+        "end": 5.47,
         "text": "Explora siete soluciones interactivas con datos de ejemplo."
       },
       {
-        "start": 9.558,
-        "end": 12.158,
+        "start": 5.525,
+        "end": 7.05,
         "text": "Verás cómo funcionaría en tu negocio."
       }
     ]
   },
   "home-2": {
-    "duration": 9.648,
+    "duration": 6.672,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.731,
+        "end": 2.83,
         "text": "¿Quieres mejorar ventas y clientes, o la operación de tu equipo?"
       },
       {
-        "start": 4.071,
-        "end": 5.51,
+        "start": 3.005,
+        "end": 3.85,
         "text": "Elige tu misión."
       },
       {
-        "start": 5.85,
-        "end": 9.299,
+        "start": 4.045,
+        "end": 6.03,
         "text": "Adaptamos la tecnología a tu manera de trabajar."
       }
     ]
   },
   "home-3": {
-    "duration": 11.232,
+    "duration": 8.736,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.789,
+        "end": 2.85,
         "text": "Mira una historia narrada o prueba directamente la solución."
       },
       {
-        "start": 4.129,
-        "end": 6.068,
+        "start": 3.105,
+        "end": 4.59,
         "text": "Explora sin contratar nada."
       },
       {
-        "start": 6.408,
-        "end": 10.866,
+        "start": 4.765,
+        "end": 7.61,
         "text": "Si quieres, tenemos un diagnóstico gratuito de treinta minutos."
       }
     ]
   },
   "web-1": {
-    "duration": 9.984,
+    "duration": 7.776,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.427,
+        "end": 3.47,
         "text": "Abre uno de estos sitios y explora su diseño y navegación."
       },
       {
-        "start": 4.767,
-        "end": 7.321,
+        "start": 3.665,
+        "end": 5.73,
         "text": "Son seis páginas de clientes reales."
       },
       {
-        "start": 7.661,
-        "end": 9.635,
+        "start": 5.865,
+        "end": 7.15,
         "text": "Entre ellas está Gorilla Crown."
       }
     ]
   },
   "web-2": {
-    "duration": 9.624,
+    "duration": 7.128,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.076,
+        "end": 3.07,
         "text": "Compara el alcance, precios, mantenimiento y tiempos."
       },
       {
-        "start": 4.416,
-        "end": 9.269,
+        "start": 3.305,
+        "end": 6.61,
         "text": "Una web básica va desde cuatro mil novecientos pesos, antes de IVA."
       }
     ]
   },
   "web-3": {
-    "duration": 10.56,
+    "duration": 7.56,
     "cues": [
       {
         "start": 0.12,
-        "end": 2.593,
+        "end": 1.53,
         "text": "Elige una muestra de tu giro."
       },
       {
-        "start": 2.933,
-        "end": 6.044,
+        "start": 1.785,
+        "end": 3.83,
         "text": "Tenemos veintitrés muestras en el portafolio."
       },
       {
-        "start": 6.384,
-        "end": 10.192,
+        "start": 4.005,
+        "end": 6.29,
         "text": "Adaptamos la marca y el contenido a tu negocio."
       }
     ]
   },
   "asistente-1": {
-    "duration": 12.096,
+    "duration": 7.608,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.497,
+        "end": 2.49,
         "text": "Cambia entre WhatsApp, Instagram, Facebook o TikTok."
       },
       {
-        "start": 4.837,
-        "end": 7.298,
+        "start": 2.685,
+        "end": 3.73,
         "text": "Mira cómo se adapta el chat."
       },
       {
-        "start": 7.638,
-        "end": 11.725,
+        "start": 3.785,
+        "end": 6.57,
         "text": "Gorilla Crown y Perfumería Frizzia usan asistentes de Solvera."
       }
     ]
   },
   "asistente-2": {
-    "duration": 12.936,
+    "duration": 8.688,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.696,
+        "end": 2.41,
         "text": "Escribe como cliente o toca una pregunta rápida."
       },
       {
-        "start": 4.036,
-        "end": 5.754,
+        "start": 2.425,
+        "end": 3.69,
         "text": "Esto es una simulación."
       },
       {
-        "start": 6.094,
-        "end": 12.584,
+        "start": 3.865,
+        "end": 8.09,
         "text": "El asistente real se configura con precios, horarios, productos y preguntas frecuentes."
       }
     ]
   },
   "asistente-3": {
-    "duration": 12.744,
+    "duration": 7.968,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.742,
+        "end": 2.43,
         "text": "Revisa el canal, temas y estado de atención."
       },
       {
-        "start": 4.082,
-        "end": 7.952,
+        "start": 2.565,
+        "end": 4.65,
         "text": "¿Quieres hablar con una persona? Pídelo en el chat."
       },
       {
-        "start": 8.292,
-        "end": 12.391,
+        "start": 4.785,
+        "end": 7.29,
         "text": "El asistente deriva la conversación a tu equipo con contexto."
       }
     ]
   },
   "agenda-1": {
-    "duration": 11.376,
+    "duration": 9.552,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.16,
+        "end": 2.97,
         "text": "Elige un autolavado, estética o clínica dental."
       },
       {
-        "start": 4.5,
-        "end": 7.171,
+        "start": 3.245,
+        "end": 4.97,
         "text": "Cada negocio tiene servicios distintos."
       },
       {
-        "start": 7.511,
-        "end": 11.017,
+        "start": 5.325,
+        "end": 8.25,
         "text": "Adaptamos la agenda a tu marca, servicios y horarios."
       }
     ]
   },
   "agenda-2": {
-    "duration": 11.448,
+    "duration": 8.28,
     "cues": [
       {
         "start": 0.12,
-        "end": 2.454,
+        "end": 1.57,
         "text": "Elige un día y una hora libre."
       },
       {
-        "start": 2.794,
-        "end": 6.172,
+        "start": 1.825,
+        "end": 3.81,
         "text": "Los horarios ocupados aparecen bloqueados."
       },
       {
-        "start": 6.512,
-        "end": 11.098,
+        "start": 4.045,
+        "end": 7.13,
         "text": "La agenda confirma citas y manda recordatorios sin captura manual."
       }
     ]
   },
   "agenda-3": {
-    "duration": 12.24,
+    "duration": 9.264,
     "cues": [
       {
         "start": 0.12,
-        "end": 2.558,
+        "end": 2.17,
         "text": "Revisa la confirmación sin enviar nada."
       },
       {
-        "start": 2.898,
-        "end": 7.38,
+        "start": 2.485,
+        "end": 5.59,
         "text": "Si completas y envías el formulario, podrían salir avisos reales."
       },
       {
-        "start": 7.72,
-        "end": 11.876,
+        "start": 5.645,
+        "end": 8.29,
         "text": "La reserva busca conectarse con el calendario del negocio."
       }
     ]
   },
   "academia-1": {
-    "duration": 10.392,
+    "duration": 6.6,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.522,
+        "end": 2.17,
         "text": "Toca música, idiomas o gimnasio."
       },
       {
-        "start": 3.862,
-        "end": 6.428,
+        "start": 2.265,
+        "end": 3.69,
         "text": "Mira cómo cambian las métricas."
       },
       {
-        "start": 6.768,
-        "end": 10.042,
+        "start": 3.725,
+        "end": 6.11,
         "text": "Una misma solución, adaptada a tres giros."
       }
     ]
   },
   "academia-2": {
-    "duration": 10.896,
+    "duration": 9.528,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.754,
+        "end": 3.05,
         "text": "Entra a Inscripciones y registra un prospecto de ejemplo."
       },
       {
-        "start": 4.094,
-        "end": 7.171,
+        "start": 3.365,
+        "end": 5.83,
         "text": "Conecta grupos, expedientes y seguimiento."
       },
       {
-        "start": 7.511,
-        "end": 10.529,
+        "start": 6.185,
+        "end": 8.23,
         "text": "Ya no dependerías de varias hojas separadas."
       }
     ]
   },
   "academia-3": {
-    "duration": 11.28,
+    "duration": 7.44,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.474,
+        "end": 2.85,
         "text": "En Cobranza, simula un pago y revisa los indicadores."
       },
       {
-        "start": 4.814,
-        "end": 7.217,
+        "start": 3.105,
+        "end": 4.67,
         "text": "También puedes registrar asistencia."
       },
       {
-        "start": 7.557,
-        "end": 10.911,
+        "start": 4.725,
+        "end": 6.97,
         "text": "Todo es ficticio; no hay cobros ni avisos reales."
       }
     ]
   },
   "tablero-1": {
-    "duration": 8.304,
+    "duration": 7.248,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.369,
+        "end": 2.63,
         "text": "Cambia de área y mira los pendientes de cada equipo."
       },
       {
-        "start": 3.709,
-        "end": 7.935,
+        "start": 2.965,
+        "end": 5.67,
         "text": "Gorilla Crown usa un tablero así para su mejora continua."
       }
     ]
   },
   "tablero-2": {
-    "duration": 10.8,
+    "duration": 7.488,
     "cues": [
       {
         "start": 0.12,
-        "end": 2.751,
+        "end": 1.41,
         "text": "Crea una actividad de ejemplo."
       },
       {
-        "start": 3.091,
-        "end": 5.854,
+        "start": 1.605,
+        "end": 3.43,
         "text": "A mano, por voz o pegando una lista."
       },
       {
-        "start": 6.194,
-        "end": 10.443,
+        "start": 3.705,
+        "end": 6.13,
         "text": "Asígnale responsable, fecha compromiso y estado."
       }
     ]
   },
   "tablero-3": {
-    "duration": 10.416,
+    "duration": 7.608,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.475,
+        "end": 2.33,
         "text": "Toca un indicador o entra a la vista kanban."
       },
       {
-        "start": 3.815,
-        "end": 6.021,
+        "start": 2.425,
+        "end": 3.77,
         "text": "Revisa el progreso del equipo."
       },
       {
-        "start": 6.361,
-        "end": 10.053,
+        "start": 3.885,
+        "end": 6.37,
         "text": "El precio publicado es pago único, sin mensualidad."
       }
     ]
   },
   "procesos-1": {
-    "duration": 9.432,
+    "duration": 6.864,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.323,
+        "end": 3.15,
         "text": "Selecciona una fuente y lee facturas o pedidos de ejemplo."
       },
       {
-        "start": 4.663,
-        "end": 9.075,
+        "start": 3.285,
+        "end": 6.25,
         "text": "Diseñamos este tipo de control de arribos para Gorilla Crown."
       }
     ]
   },
   "procesos-2": {
-    "duration": 10.968,
+    "duration": 7.704,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.557,
+        "end": 2.75,
         "text": "Ajusta días de tránsito, aduana o colchón."
       },
       {
-        "start": 3.897,
-        "end": 6.492,
+        "start": 2.925,
+        "end": 4.61,
         "text": "Compara cómo cambian las fechas."
       },
       {
-        "start": 6.832,
-        "end": 10.605,
+        "start": 4.785,
+        "end": 6.97,
         "text": "Diseñamos reglas según el proceso real de tu empresa."
       }
     ]
   },
   "procesos-3": {
-    "duration": 11.712,
+    "duration": 8.376,
     "cues": [
       {
         "start": 0.12,
-        "end": 2.883,
+        "end": 1.91,
         "text": "Revisa los arribos y las excepciones."
       },
       {
-        "start": 3.223,
-        "end": 5.859,
+        "start": 2.185,
+        "end": 4.07,
         "text": "Después, mira los avisos simulados."
       },
       {
-        "start": 6.199,
-        "end": 11.353,
+        "start": 4.305,
+        "end": 7.85,
         "text": "Compras y almacén pueden recibir información distinta según sus necesidades."
       }
     ]
   },
   "sistema-1": {
-    "duration": 9.384,
+    "duration": 6.888,
     "cues": [
       {
         "start": 0.12,
-        "end": 3.8,
+        "end": 2.53,
         "text": "Elige un perfil y mira los cambios según su puesto."
       },
       {
-        "start": 4.14,
-        "end": 9.017,
+        "start": 2.645,
+        "end": 5.53,
         "text": "La operación está inspirada en Gorilla Crown, con datos ficticios."
       }
     ]
   },
   "sistema-2": {
-    "duration": 12.384,
+    "duration": 8.664,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.079,
+        "end": 3.41,
         "text": "Explora compras, almacén o ventas según el perfil elegido."
       },
       {
-        "start": 4.419,
-        "end": 6.718,
+        "start": 3.425,
+        "end": 5.13,
         "text": "Cada área tiene herramientas propias."
       },
       {
-        "start": 7.058,
-        "end": 12.023,
+        "start": 5.185,
+        "end": 8.05,
         "text": "Los módulos se conectan, en vez de usar archivos independientes."
       }
     ]
   },
   "sistema-3": {
-    "duration": 9.72,
+    "duration": 6.792,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.439,
+        "end": 2.95,
         "text": "Abre el asistente interno y pregunta por datos de ejemplo."
       },
       {
-        "start": 4.779,
-        "end": 9.353,
+        "start": 3.185,
+        "end": 6.27,
         "text": "Diseñamos permisos y acceso según el puesto de cada usuario."
       }
     ]
   },
   "outro": {
-    "duration": 11.4,
+    "duration": 7.368,
     "cues": [
       {
         "start": 0.12,
-        "end": 4.675,
+        "end": 3.21,
         "text": "¡Misión cumplida! Ya conoces cómo funciona esta solución."
       },
       {
-        "start": 5.015,
-        "end": 6.989,
+        "start": 3.225,
+        "end": 4.35,
         "text": "¿Quieres llevarla a tu negocio?"
       },
       {
-        "start": 7.329,
-        "end": 11.044,
+        "start": 4.605,
+        "end": 6.81,
         "text": "Si quieres, solicita tu diagnóstico gratuito."
       }
     ]

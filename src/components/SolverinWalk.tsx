@@ -110,7 +110,7 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
     speech.current={key,serial:stamp,duration:clip.duration,elapsed:0,attempted:useSound,audioOk:false,waiting:useSound,waitingAt:performance.now(),last:performance.now(),finished:false};
     setCaption("");setSpeaking(false);setAudioBlocked(false);
     if(useSound&&audio.current){
-      const p=audio.current;p.src="/world/cinematico/"+key+".mp3";
+      const p=audio.current;p.src="/world/cinematico/"+key+".mp3?v=chatterbox-20261230";
       try{p.currentTime=0;}catch{}
       void p.play().then(()=>{if(speech.current?.serial===stamp){speech.current.audioOk=true;speech.current.waiting=false;}}).catch(()=>{if(speech.current?.serial===stamp){speech.current.waiting=false;setAudioBlocked(true);}});
     }
@@ -275,7 +275,7 @@ export function SolverinWalk({context,chatOpen,onChat}:{context:string;chatOpen:
   const toggleVoice=()=>{
     const on=!sound;setSound(on);soundRef.current=on;const s=speech.current,p=audio.current;
     if(!p)return;if(!on){p.pause();if(s){s.audioOk=false;s.waiting=false;}return;}
-    if(s){s.waiting=true;s.waitingAt=performance.now();p.src="/world/cinematico/"+s.key+".mp3";try{p.currentTime=s.elapsed;}catch{}void p.play().then(()=>{if(speech.current===s){s.audioOk=true;s.waiting=false;}}).catch(()=>{if(speech.current===s)s.waiting=false;setAudioBlocked(true);});}
+    if(s){s.waiting=true;s.waitingAt=performance.now();p.src="/world/cinematico/"+s.key+".mp3?v=chatterbox-20261230";try{p.currentTime=s.elapsed;}catch{}void p.play().then(()=>{if(speech.current===s){s.audioOk=true;s.waiting=false;}}).catch(()=>{if(speech.current===s)s.waiting=false;setAudioBlocked(true);});}
     else if(mode==="idle"||mode==="welcome"){startTour(true,context==="home");}
   };
   const openChat=()=>{pause();onChat();};
