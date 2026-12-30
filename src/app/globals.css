@@ -204,3 +204,8 @@ h1, h2, h3, h4, h5 { text-wrap: balance; }
 @media(min-width:1150px){.world-group:nth-of-type(2) .world-card-text{padding:13px}.world-group:nth-of-type(2) .world-card-text h4{font-size:19px}}
 @media(max-width:560px){.world-card-art{aspect-ratio:4/5;max-height:460px}}
 @media(min-width:901px){.world-hero-visual{aspect-ratio:1.43}}
+/* Keep the intrinsic video width from expanding the modal's grid column. */
+.world-dialog{overflow-x:hidden;box-sizing:border-box}
+.world-dialog-inner{grid-template-columns:minmax(0,1fr);min-width:0;width:100%;box-sizing:border-box}
+.world-dialog-inner>*{min-width:0;max-width:100%}
+.world-dialog video{width:100%;min-width:0;max-width:100%;aspect-ratio:auto}
