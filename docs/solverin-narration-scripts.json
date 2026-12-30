@@ -1,0 +1,148 @@
+{
+  "voice": "Piper es_MX-ald-medium",
+  "rate": "length_scale=1.03",
+  "pitch": "native speaker (no pitch-shift)",
+  "welcome": "¡Hola! Soy Solverín, tu guía de Solvera Labs. Elige un reto y descubre cómo transformar tu negocio, paso a paso.",
+  "services": {
+    "web": [
+      {
+        "start": 0.12,
+        "end": 2.157875,
+        "text": "¿Tu tienda cierra cuando tú duermes?",
+        "tempo": 1.0
+      },
+      {
+        "start": 4.12,
+        "end": 9.1675,
+        "text": "Con Solvera, tus clientes exploran productos y compran desde cualquier pantalla.",
+        "tempo": 1.0
+      },
+      {
+        "start": 10.12,
+        "end": 14.084541666666667,
+        "text": "Abre tu negocio en internet. Prueba la demo.",
+        "tempo": 1.0
+      }
+    ],
+    "asistente": [
+      {
+        "start": 0.12,
+        "end": 2.7787916666666668,
+        "text": "Son casi las doce. ¿Quién responde?",
+        "tempo": 1.0
+      },
+      {
+        "start": 4.12,
+        "end": 9.458666666666666,
+        "text": "Tu asistente usa los datos de tu negocio para contestar y canalizar mensajes.",
+        "tempo": 1.0
+      },
+      {
+        "start": 10.12,
+        "end": 14.50675,
+        "text": "Atiende sin perder el toque humano. Pruébalo tú mismo.",
+        "tempo": 1.0
+      }
+    ],
+    "agenda": [
+      {
+        "start": 0.12,
+        "end": 2.5677083333333335,
+        "text": "¿Dos clientes reservaron a la misma hora?",
+        "tempo": 1.0
+      },
+      {
+        "start": 4.12,
+        "end": 8.687708333333333,
+        "text": "Eligen el servicio y el horario disponible, sin que se crucen las citas.",
+        "tempo": 1.0
+      },
+      {
+        "start": 10.12,
+        "end": 14.108833333333333,
+        "text": "Confirma y envía recordatorios. Prueba una cita.",
+        "tempo": 1.0
+      }
+    ],
+    "tablero": [
+      {
+        "start": 0.12,
+        "end": 2.074625,
+        "text": "¿Quién tenía que hacer ese pendiente?",
+        "tempo": 1.0
+      },
+      {
+        "start": 4.12,
+        "end": 9.765291666666666,
+        "text": "Organiza tareas por responsable y fecha. Cada persona actualiza su avance.",
+        "tempo": 1.085
+      },
+      {
+        "start": 10.12,
+        "end": 13.747833333333332,
+        "text": "Dirección ve todo el progreso. Explora el tablero.",
+        "tempo": 1.0
+      }
+    ],
+    "procesos": [
+      {
+        "start": 0.12,
+        "end": 2.5529166666666665,
+        "text": "¿Otra vez capturando la misma factura?",
+        "tempo": 1.0
+      },
+      {
+        "start": 4.12,
+        "end": 9.757875,
+        "text": "Conectamos el correo, tus reglas y sistemas para registrar datos automáticamente.",
+        "tempo": 1.005
+      },
+      {
+        "start": 10.12,
+        "end": 14.741916666666667,
+        "text": "Tu equipo revisa solo excepciones. Ponlo a prueba.",
+        "tempo": 1.0
+      }
+    ],
+    "sistema": [
+      {
+        "start": 0.12,
+        "end": 2.2845416666666667,
+        "text": "¿Ventas y almacén no se ponen de acuerdo?",
+        "tempo": 1.0
+      },
+      {
+        "start": 4.12,
+        "end": 8.803791666666667,
+        "text": "Compras, inventario y pedidos se conectan en una sola aplicación.",
+        "tempo": 1.0
+      },
+      {
+        "start": 10.12,
+        "end": 14.740208333333333,
+        "text": "Cada área trabaja. Dirección ve todo. Explora el sistema.",
+        "tempo": 1.0
+      }
+    ],
+    "academia": [
+      {
+        "start": 0.12,
+        "end": 1.717375,
+        "text": "¿Quién ya pagó su mensualidad?",
+        "tempo": 1.0
+      },
+      {
+        "start": 4.12,
+        "end": 8.880208333333334,
+        "text": "Registra inscripciones, pagos y asistencia en un tablero para tu academia.",
+        "tempo": 1.0
+      },
+      {
+        "start": 10.12,
+        "end": 14.100291666666667,
+        "text": "Consulta el estado de cada grupo. Prueba la demo.",
+        "tempo": 1.0
+      }
+    ]
+  }
+}

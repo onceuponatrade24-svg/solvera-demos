@@ -10,7 +10,7 @@ import type { DemoProps } from "./index";
  * y cada perfil recibe su resumen. Todo vive en memoria.
  */
 
-const AZUL = "#3b5bdb";
+const AZUL = "#a34606";
 const EMPRESA = "Grupo Altavista";
 
 type Estado = "Pendiente" | "En proceso" | "Completado";
@@ -18,12 +18,12 @@ const ESTADOS: Estado[] = ["Pendiente", "En proceso", "Completado"];
 
 type Area = { id: string; nombre: string; color: string };
 const AREAS: Area[] = [
-  { id: "dir", nombre: "Dirección", color: "#e8590c" },
-  { id: "ven", nombre: "Ventas", color: "#2f9e44" },
-  { id: "com", nombre: "Compras", color: "#1c7ed6" },
-  { id: "alm", nombre: "Almacén", color: "#7048e8" },
-  { id: "mkt", nombre: "Marketing", color: "#d6336c" },
-  { id: "sis", nombre: "Sistemas", color: "#0c8599" },
+  { id: "dir", nombre: "Dirección", color: "#ff9b42" },
+  { id: "ven", nombre: "Ventas", color: "#6ee7a0" },
+  { id: "com", nombre: "Compras", color: "#80beff" },
+  { id: "alm", nombre: "Almacén", color: "#b1a0ff" },
+  { id: "mkt", nombre: "Marketing", color: "#ff91b2" },
+  { id: "sis", nombre: "Sistemas", color: "#73d8e5" },
 ];
 
 type Persona = { nombre: string; completo: string; area: string };
@@ -216,7 +216,7 @@ export default function Tablero({ narrar }: DemoProps) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 text-[0.88rem]">
       {/* Barra del sistema */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-white" style={{ background: "#1b2240" }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-white" style={{ background: "#342419" }}>
         <div className="flex items-center gap-2.5">
           <span className="grid h-8 w-8 place-items-center rounded-lg text-[12px] font-black" style={{ background: AZUL }}>
             GA
@@ -257,10 +257,10 @@ export default function Tablero({ narrar }: DemoProps) {
       {/* Contadores */}
       <div className="grid grid-cols-4 gap-2">
         {[
-          { n: kpi.total, t: "Actividades", c: "#1a1a1a", b: "#f4f5f8" },
-          { n: kpi.proceso, t: "En proceso", c: "#b45309", b: "#fff4e0" },
-          { n: kpi.hechas, t: "Completadas", c: "#0f8a4f", b: "#e6f6ed" },
-          { n: kpi.atrasadas, t: "Atrasadas", c: "#d93025", b: "#fde8e6" },
+          { n: kpi.total, t: "Actividades", c: "#f4f2f0", b: "#27231f" },
+          { n: kpi.proceso, t: "En proceso", c: "#ffcc7c", b: "#382818" },
+          { n: kpi.hechas, t: "Completadas", c: "#75e6a1", b: "#193126" },
+          { n: kpi.atrasadas, t: "Atrasadas", c: "#ff938e", b: "#3a2022" },
         ].map((k) => (
           <button
             key={k.t}
@@ -414,7 +414,7 @@ function Fila({
 }) {
   const [texto, setTexto] = useState("");
   const tarde = atrasada(a);
-  const colorEstado = a.estado === "Completado" ? "#12b76a" : a.estado === "En proceso" ? "#f59f00" : "#868e96";
+  const colorEstado = a.estado === "Completado" ? "#127447" : a.estado === "En proceso" ? "#945300" : "#575d63";
   return (
     <div className={`grid grid-cols-[minmax(0,1fr)] gap-2 border-t border-line px-3.5 py-3 ${nueva ? "bg-[#eef1ff]" : "bg-white"}`}>
       <button type="button" onClick={onAbrir} className="flex items-start gap-2 text-left" aria-expanded={abierta}>
@@ -599,7 +599,7 @@ function PorVoz({ hoy, onAgregar, narrar }: { hoy: Date; onAgregar: (d: any, o: 
           type="button"
           onClick={dictar}
           className={`inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-white ${escuchando ? "animate-pulse" : ""}`}
-          style={{ background: escuchando ? "#d93025" : AZUL }}
+          style={{ background: escuchando ? "#9f3935" : AZUL }}
         >
           🎙 {escuchando ? "Escuchando… toca para terminar" : "Tocar para dictar"}
         </button>
@@ -757,10 +757,10 @@ function Resumen({ acts, hoy, perfil, onPerfil }: { acts: Actividad[]; hoy: Date
 
         <div className="grid grid-cols-4 gap-1.5 text-center">
           {[
-            { n: tarde.length, t: "Atrasadas", c: "#d93025" },
-            { n: semana.length, t: "Esta semana", c: "#b45309" },
-            { n: proceso.length, t: "En proceso", c: "#3b5bdb" },
-            { n: hechas.length, t: "Terminadas", c: "#0f8a4f" },
+            { n: tarde.length, t: "Atrasadas", c: "#ff938e" },
+            { n: semana.length, t: "Esta semana", c: "#ffcc7c" },
+            { n: proceso.length, t: "En proceso", c: "#ff9b32" },
+            { n: hechas.length, t: "Terminadas", c: "#75e6a1" },
           ].map((k) => (
             <div key={k.t} className="rounded-lg bg-[#f7f7f8] py-2">
               <b className="block text-base font-black tabular-nums" style={{ color: k.c }}>{k.n}</b>

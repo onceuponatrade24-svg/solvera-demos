@@ -163,7 +163,7 @@ export default function Agenda({ narrar }: DemoProps) {
   return (
     <div
       className="grid grid-cols-[minmax(0,1fr)] gap-4 overflow-clip rounded-3xl border p-3 transition-colors duration-300 sm:p-5"
-      style={{ background: n.colorSuave, borderColor: `${n.color}33` }}
+      style={{ background: "#151311", borderColor: "#59402b" }}
     >
       {/* Selector de giro */}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Elige un negocio">
@@ -176,8 +176,8 @@ export default function Agenda({ narrar }: DemoProps) {
             className="rounded-full border px-4 py-2 text-sm font-bold transition-all duration-300"
             style={
               i === idx
-                ? { background: n.color, borderColor: n.color, color: "#fff" }
-                : { background: "#fff", borderColor: "#e5e5e5", color: "#1a1a1a" }
+                ? { background: "#ff8a00", borderColor: "#ffad46", color: "#18110b" }
+                : { background: "#211e1b", borderColor: "#4b4137", color: "#f4f2f0" }
             }
           >
             {b.pestana}
@@ -194,7 +194,7 @@ export default function Agenda({ narrar }: DemoProps) {
           <div className="flex min-w-0 items-center gap-2.5">
             <span
               className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg font-black text-white ring-2 ring-white/70"
-              style={{ background: n.color }}
+              style={{ background: "#a94800" }}
               aria-hidden
             >
               {n.nombre[0]}
@@ -235,7 +235,7 @@ export default function Agenda({ narrar }: DemoProps) {
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 rounded-2xl bg-white/70 p-3 sm:p-4">
           {/* 1. Servicio */}
           <section>
-            <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: n.colorTexto }}>1. SERVICIO</p>
+            <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: "#ffaf60" }}>1. SERVICIO</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {n.servicios.map((s) => {
                 const activo = s.id === servicio;
@@ -246,7 +246,7 @@ export default function Agenda({ narrar }: DemoProps) {
                     aria-pressed={activo}
                     onClick={() => elegirServicio(s.id)}
                     className="rounded-xl bg-white p-3 text-left transition-all duration-200"
-                    style={{ border: activo ? `2px solid ${n.color}` : "2px solid #ececec", boxShadow: activo ? `0 6px 18px ${n.color}22` : undefined }}
+                    style={{ border: activo ? "2px solid #ff8a00" : "2px solid #42362d", boxShadow: activo ? "0 6px 18px #ff8a0022" : undefined }}
                   >
                     <span className="block text-sm font-bold text-ink">{s.nombre}</span>
                     <span className="mt-1 block text-xs text-muted">
@@ -275,7 +275,7 @@ export default function Agenda({ narrar }: DemoProps) {
 
           {/* 2. Día */}
           <section>
-            <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: n.colorTexto }}>2. DÍA</p>
+            <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: "#ffaf60" }}>2. DÍA</p>
             <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
               {dias.map((d, i) => {
                 const [sem, ...resto] = d.etiqueta.split(" ");
@@ -288,7 +288,7 @@ export default function Agenda({ narrar }: DemoProps) {
                     aria-label={d.etiqueta}
                     onClick={() => elegirDia(i)}
                     className="rounded-xl bg-white px-1 py-2 text-center text-xs leading-tight transition-all duration-200 sm:text-sm"
-                    style={{ border: activo ? `2px solid ${n.color}` : "2px solid #ececec", color: activo ? n.colorTexto : "#1a1a1a" }}
+                    style={{ border: activo ? "2px solid #ff8a00" : "2px solid #42362d", color: activo ? "#ffba78" : "#f4f2f0" }}
                   >
                     <span className="block font-bold">{sem} {resto[0]}</span>
                     <span className="block text-muted">{resto.slice(1).join(" ")}</span>
@@ -300,7 +300,7 @@ export default function Agenda({ narrar }: DemoProps) {
 
           {/* 3. Hora */}
           <section>
-            <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: n.colorTexto }}>3. HORA</p>
+            <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: "#ffaf60" }}>3. HORA</p>
             <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
               {HORAS_AGENDA.map((h) => {
                 const ocup = estaOcupada(h);
@@ -318,7 +318,7 @@ export default function Agenda({ narrar }: DemoProps) {
                         ? "cursor-not-allowed rounded-full border border-transparent bg-gray-100 py-2 text-sm text-gray-400 line-through"
                         : "rounded-full border bg-white py-2 text-sm font-semibold transition-all duration-200"
                     }
-                    style={ocup ? undefined : activo ? { background: n.color, borderColor: n.color, color: "#fff" } : { borderColor: "#e5e5e5" }}
+                    style={ocup ? undefined : activo ? { background: "#ff8a00", borderColor: "#ffad46", color: "#18110b" } : { borderColor: "#4b4137" }}
                   >
                     {ocup ? "Ocupado" : h}
                   </button>
@@ -329,7 +329,7 @@ export default function Agenda({ narrar }: DemoProps) {
 
           {/* 4. Datos */}
           <section>
-            <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: n.colorTexto }}>4. TUS DATOS PARA CONFIRMACIÓN REAL</p>
+            <p className="mb-2 text-xs font-extrabold tracking-wider" style={{ color: "#ffaf60" }}>4. TUS DATOS PARA CONFIRMACIÓN REAL</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Campo etiqueta="Tu nombre" error={nombre && !nombreOk ? "Escribe tu nombre" : null}>
                 <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Carlos Mendoza" autoComplete="name" className="w-full bg-transparent px-3 py-2.5 text-sm outline-none" />
@@ -369,7 +369,7 @@ export default function Agenda({ narrar }: DemoProps) {
               onClick={confirmar}
               disabled={!listo || enviando}
               className="w-full rounded-full py-3.5 text-base font-bold text-white transition-all duration-300 disabled:opacity-45"
-              style={{ background: n.color }}
+              style={{ background: "#a94800" }}
             >
               {enviando ? "Enviando confirmación..." : "Confirmar cita"}
             </button>
@@ -429,16 +429,16 @@ function Comprobante(p: {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl bg-white p-4 sm:p-5">
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 shrink-0 animate-[pop_.4s_ease-out] place-items-center rounded-full text-2xl text-white" style={{ background: n.color }} aria-hidden>
+        <span className="grid h-12 w-12 shrink-0 animate-[pop_.4s_ease-out] place-items-center rounded-full text-2xl text-white" style={{ background: "#a94800" }} aria-hidden>
           ✓
         </span>
         <div>
           <p className="text-xl font-black text-ink">¡Cita confirmada!</p>
-          <p className="text-sm font-bold" style={{ color: n.colorTexto }}>Folio #{p.folio}</p>
+          <p className="text-sm font-bold" style={{ color: "#ffaf60" }}>Folio #{p.folio}</p>
         </div>
       </div>
 
-      <dl className="grid gap-1.5 rounded-xl p-3 text-sm" style={{ background: n.colorSuave }}>
+      <dl className="grid gap-1.5 rounded-xl p-3 text-sm" style={{ background: "#24201c" }}>
         {filas.map(([k, v]) => (
           <div key={k} className="flex flex-wrap justify-between gap-x-3">
             <dt className="text-muted">{k}</dt>
@@ -456,7 +456,7 @@ function Comprobante(p: {
         </span>
       </div>
 
-      <a href={p.waPrueba} target="_blank" rel="noopener noreferrer" className="rounded-full py-3 text-center text-sm font-bold text-white" style={{ background: "#16a34a" }}>
+      <a href={p.waPrueba} target="_blank" rel="noopener noreferrer" className="rounded-full py-3 text-center text-sm font-bold text-white" style={{ background: "#126c42" }}>
         Probar conversación en mi WhatsApp
       </a>
 
@@ -468,7 +468,7 @@ function Comprobante(p: {
         {p.verDueno && (
           <div className="border-t border-line bg-neutral-50 p-3">
             <div className="max-w-sm rounded-2xl rounded-tl-sm bg-white p-3 text-sm shadow-sm">
-              <p className="text-xs font-bold" style={{ color: n.colorTexto }}>📅 Nueva cita · {n.nombre}</p>
+              <p className="text-xs font-bold" style={{ color: "#ffaf60" }}>📅 Nueva cita · {n.nombre}</p>
               <p className="mt-1 text-ink">
                 <b>{p.nombre}</b> apartó <b>{p.servicio}</b> el <b>{p.dia}</b> a las <b>{p.hora}</b>.
               </p>

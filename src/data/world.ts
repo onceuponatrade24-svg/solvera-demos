@@ -1,13 +1,13 @@
 /** Original mini-stories. Keep catalog descriptions and pricing in soluciones.ts. */
 export type Mission = {
   id: string; number: string; hook: string; situation: string; outcome: string;
-  category: string; route: string; beats: [string,string,string]; poster: string; video: string;
+  category: string; route: string; beats: [string,string,string]; poster: string; video: string; captions: string;
 };
 
 const mission = (id: string, number: string, hook: string, situation: string, outcome: string, category: string, beats: [string,string,string]): Mission => ({
   id, number, hook, situation, outcome, category, beats,
   route: id === "web" ? "/paginas-web" : `/demos/${id}`,
-  poster: `/world/${id}.webp`, video: `/world/${id}.mp4`,
+  poster: `/world/${id}.webp`, video: `/world/voz/${id}.mp4`, captions: `/world/voz/${id}.vtt`,
 });
 
 export const MISSIONS: Mission[] = [

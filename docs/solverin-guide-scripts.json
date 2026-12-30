@@ -1,0 +1,37 @@
+{
+  "web": {
+    "text": "¡Vamos a abrir tu tienda en internet! Abre una muestra y compara los paquetes.",
+    "duration": 5.448,
+    "file": "solverin-web.mp3"
+  },
+  "asistente": {
+    "text": "Vamos a probar tu asistente. Escribe una pregunta como si fueras un cliente.",
+    "duration": 6.0,
+    "file": "solverin-asistente.mp3"
+  },
+  "agenda": {
+    "text": "¿Listo para agendar? Elige un servicio y encuentra un horario disponible.",
+    "duration": 5.496,
+    "file": "solverin-agenda.mp3"
+  },
+  "tablero": {
+    "text": "Vamos a organizar el trabajo. Asigna una tarea y revisa cómo cambia el avance.",
+    "duration": 6.096,
+    "file": "solverin-tablero.mp3"
+  },
+  "procesos": {
+    "text": "Elige una regla de arribo y observa cómo se conecta la información.",
+    "duration": 4.776,
+    "file": "solverin-procesos.mp3"
+  },
+  "sistema": {
+    "text": "Cambia de perfil y descubre cómo trabajan las distintas áreas en conjunto.",
+    "duration": 5.208,
+    "file": "solverin-sistema.mp3"
+  },
+  "academia": {
+    "text": "Registra una inscripción o un pago. Mira cómo se actualiza el tablero.",
+    "duration": 5.232,
+    "file": "solverin-academia.mp3"
+  }
+}

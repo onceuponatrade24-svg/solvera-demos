@@ -212,3 +212,7 @@ h1, h2, h3, h4, h5 { text-wrap: balance; }
 
 .world-dialog{white-space:normal;overflow-wrap:anywhere}
 .world-dialog p{white-space:normal;overflow-wrap:anywhere}
+.world-hero-guide{margin-top:20px;max-width:470px}
+.world-voice-label{color:#ffb15c;font-size:11px;font-weight:750;line-height:1.4}
+.world-voice-label span{display:inline-block;margin-right:4px;color:#ff8a00}
+.world-dialog video[hidden]{display:none!important}
