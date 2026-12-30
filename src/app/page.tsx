@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Footer } from "@/components/Footer";
 import { StoryButton } from "@/components/WorldStory";
+import { Solverin, SolverinInvite } from "@/components/Solverin";
 import { MISSIONS } from "@/data/world";
 import { PAGINAS_WEB, SOLUCIONES } from "@/data/soluciones";
 import { MENSAJE_DIAGNOSTICO, MENSAJE_GENERAL, waLink } from "@/lib/whatsapp";
@@ -35,7 +36,8 @@ export default function Inicio() {
                 <a className="world-cta" href="#misiones">Explorar las misiones <span aria-hidden="true">↓</span></a>
                 <a className="world-secondary" href={waLink(MENSAJE_DIAGNOSTICO)} target="_blank" rel="noopener">Diagnóstico gratis ↗</a>
               </div>
-              <div className="world-traits"><span>07 soluciones</span><span>Historias animadas</span><span>Demos en vivo</span></div>
+              <div className="world-traits"><span>07 soluciones</span><span>Historias narradas</span><span>Demos en vivo</span></div>
+              <div className="world-hero-guide"><SolverinInvite /></div>
             </div>
             <div className="world-hero-visual">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -70,7 +72,7 @@ export default function Inicio() {
                 <div className="world-card-hook">{m.hook}</div>
                 <h4>{title}</h4>
                 <p>{m.outcome}</p>
-                <div className="world-card-price"><b>{price}</b><span>EP. {m.number} · 15 s</span></div>
+                <div className="world-card-price"><b>{price}</b><span>EP. {m.number} · 15 s · 🔊</span></div>
                 <div className="world-card-foot"><StoryButton mission={m} title={title}/><Link href={m.route} className="world-demo-link">Probar demo ↗</Link></div>
               </div>
             </article>;
@@ -82,6 +84,7 @@ export default function Inicio() {
         </section>
       </main>
       <div className="world-footer"><Footer /></div>
+      <Solverin />
     </div>
   );
 }

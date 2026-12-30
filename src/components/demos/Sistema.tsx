@@ -272,14 +272,14 @@ export default function Sistema({ narrar }: DemoProps) {
   // ---------- Tema ----------
   const tema = sol
     ? { "--bg": "#f3f2ef", "--card": "#ffffff", "--card2": "#f7f6f3", "--line": "#e4e2dd", "--tx": "#141414", "--mu": "#6b6b6b" }
-    : { "--bg": "#0c0c0e", "--card": "#16171b", "--card2": "#1d1e23", "--line": "rgba(255,255,255,.09)", "--tx": "#f5f5f5", "--mu": "rgba(255,255,255,.58)" };
+    : { "--bg": "#100f0e", "--card": "#1b1816", "--card2": "#27231f", "--line": "#3e352c", "--tx": "#f5f3f1", "--mu": "#c2b9af" };
 
   const mods = MODULOS[rol];
 
   return (
     <div
       className="relative grid grid-cols-[minmax(0,1fr)] overflow-clip rounded-3xl border border-black/10 text-[var(--tx)] shadow-[0_24px_50px_-30px_rgba(0,0,0,.6)] md:grid-cols-[170px_minmax(0,1fr)]"
-      style={{ ...(tema as React.CSSProperties), background: "var(--bg)" }}
+      style={{ ...(tema as React.CSSProperties), background: "var(--bg)", colorScheme: sol ? "light" : "dark" }}
     >
       {/* Barra lateral (computadora) */}
       <aside className="hidden flex-col border-r border-[var(--line)] p-3 md:flex">

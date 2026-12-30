@@ -7,12 +7,19 @@ import type { Mission } from "@/data/world";
 export function StoryButton({ mission, title, className = "" }: { mission: Mission; title: string; className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const open = () => {
+    window.dispatchEvent(new Event("solverin:pause"));
     setError(false);
     setLoaded(true);
     dialog.current?.showModal();
+    const player = video.current;
+    if (player) {
+      // Starting audio directly from the visitor's click respects media autoplay policies.
+      if (player.getAttribute("src") !== mission.video) player.setAttribute("src", mission.video);
+      void player.play().catch(() => { /* native controls remain available */ });
+    }
   };
   const close = () => {
     video.current?.pause();
@@ -22,11 +29,19 @@ export function StoryButton({ mission, title, className = "" }: { mission: Missi
     <button type="button" className={className || "world-story-btn"} onClick={open} aria-label={`Ver historia: ${title}`}>
       <span aria-hidden="true" className="world-play-small">▶</span> Ver historia
     </button>
-    <dialog ref={dialog} className="world-dialog" aria-labelledby={`story-title-${mission.id}`} onClose={() => { video.current?.pause(); setLoaded(false); }} onClick={e => { if (e.target === dialog.current) close(); }}>
+    <dialog ref={dialog} className="world-dialog" aria-labelledby={`story-title-${mission.id}`} onClose={() => {
+      const player = video.current;
+      player?.pause();
+      if (player && player.readyState > 0) player.currentTime = 0;
+      setLoaded(false);
+    }} onClick={e => { if (e.target === dialog.current) close(); }}>
       <div className="world-dialog-inner">
         <div className="world-dialog-top"><span>HISTORIA {mission.number} / 07</span><button type="button" onClick={close} autoFocus aria-label="Cerrar historia">×</button></div>
         <h2 id={`story-title-${mission.id}`}>{title}</h2>
-        {loaded && !error && <video ref={video} key={mission.id} src={mission.video} poster={mission.poster} autoPlay controls playsInline preload="metadata" onError={() => setError(true)} aria-label={`Historia animada de ${title}`} />}
+        <div className="world-voice-label"><span aria-hidden="true">◖))</span> Narración en español · subtítulos disponibles</div>
+        <video ref={video} poster={mission.poster} controls playsInline preload="none" hidden={error} onError={() => setError(true)} aria-label={`Historia animada y narrada de ${title}`}>
+          {loaded && <track kind="captions" src={mission.captions} srcLang="es" label="Español (México)" />}
+        </video>
         {error && <div className="world-video-error">El video no se pudo cargar. Puedes leer los pasos y probar el demo.</div>}
         <p>{mission.outcome}</p>
         <Link href={mission.route} className="world-cta" onClick={close}>Probar demo interactivo <span aria-hidden="true">↗</span></Link>

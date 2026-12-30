@@ -105,46 +105,46 @@ type Skin = {
 };
 const SKIN: Record<Canal, Skin> = {
   WhatsApp: {
-    barra: { background: "#075e54", color: "#fff" },
+    barra: { background: "#124237", color: "#fff" },
     sub: "en línea",
     anillo: "none",
-    fondo: "#efeae2",
-    miBurbuja: { background: "#d9fdd3", color: "#111b21" },
-    suBurbuja: { background: "#ffffff", color: "#111b21" },
-    enviar: { background: "#00a884", color: "#fff" },
+    fondo: "#101f1e",
+    miBurbuja: { background: "#185a42", color: "#fff" },
+    suBurbuja: { background: "#243332", color: "#f4f2f0" },
+    enviar: { background: "#007e66", color: "#fff" },
     placeholder: "Mensaje",
     icono: "📞",
   },
   Instagram: {
-    barra: { background: "#ffffff", color: "#000", borderBottom: "1px solid #efefef" },
+    barra: { background: "#242127", color: "#fff", borderBottom: "1px solid #4b4137" },
     sub: "Activo ahora",
     anillo: "linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)",
-    fondo: "#ffffff",
-    miBurbuja: { background: "linear-gradient(135deg,#a033ff,#5b51f8 60%,#3797f0)", color: "#fff" },
-    suBurbuja: { background: "#efefef", color: "#000" },
-    enviar: { background: "#3797f0", color: "#fff" },
+    fondo: "#141316",
+    miBurbuja: { background: "linear-gradient(135deg,#8328ba,#5145b2 60%,#2459a4)", color: "#fff" },
+    suBurbuja: { background: "#30303a", color: "#f4f2f0" },
+    enviar: { background: "#2365aa", color: "#fff" },
     placeholder: "Envía un mensaje…",
     icono: "📹",
   },
   Facebook: {
-    barra: { background: "#ffffff", color: "#050505", borderBottom: "1px solid #e4e6eb" },
+    barra: { background: "#202531", color: "#fff", borderBottom: "1px solid #4b4137" },
     sub: "Activo ahora · Messenger",
     anillo: "#1877f2",
-    fondo: "#ffffff",
-    miBurbuja: { background: "#0084ff", color: "#fff" },
-    suBurbuja: { background: "#e4e6eb", color: "#050505" },
-    enviar: { background: "#0084ff", color: "#fff" },
+    fondo: "#141316",
+    miBurbuja: { background: "#1464b5", color: "#fff" },
+    suBurbuja: { background: "#293341", color: "#f4f2f0" },
+    enviar: { background: "#1464b5", color: "#fff" },
     placeholder: "Aa",
     icono: "📞",
   },
   TikTok: {
-    barra: { background: "#ffffff", color: "#161823", borderBottom: "1px solid #f1f1f2" },
+    barra: { background: "#242022", color: "#fff", borderBottom: "1px solid #4b4137" },
     sub: "Activo ahora",
     anillo: "linear-gradient(135deg,#25f4ee,#fe2c55)",
-    fondo: "#ffffff",
-    miBurbuja: { background: "#fe2c55", color: "#fff" },
-    suBurbuja: { background: "#f1f1f2", color: "#161823" },
-    enviar: { background: "#fe2c55", color: "#fff" },
+    fondo: "#141316",
+    miBurbuja: { background: "#b7193c", color: "#fff" },
+    suBurbuja: { background: "#352a2e", color: "#f4f2f0" },
+    enviar: { background: "#b7193c", color: "#fff" },
     placeholder: "Enviar mensaje…",
     icono: "⋯",
   },
@@ -394,7 +394,7 @@ export default function Asistente({ narrar }: DemoProps) {
 }
 
 /** Foto de perfil del negocio ficticio (salón de belleza). Si no carga, muestra sus iniciales. */
-const FOTO = "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=160&h=160&q=70";
+const FOTO = "/world/estudio-lila.svg";
 function Foto({ className = "" }: { className?: string }) {
   const [falla, setFalla] = useState(false);
   return falla ? (

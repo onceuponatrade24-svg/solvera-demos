@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 188" fill="none" role="img" aria-label="Solverín, el robot guía de Solvera Labs">
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a4542"/><stop offset="0.45" stop-color="#252424"/><stop offset="1" stop-color="#101010"/></linearGradient>
+ <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb800"/><stop offset="0.37" stop-color="#ff8a00"/><stop offset="1" stop-color="#dc4f00"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ff8a00" stop-opacity=".26"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+ <linearGradient id="rim"><stop stop-color="#ffb800"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".55"/></filter>
+</defs>
+<ellipse cx="90" cy="96" rx="85" ry="88" fill="url(#halo)"/>
+<ellipse cx="90" cy="178" rx="55" ry="6" fill="#0a0a0a" opacity=".75"/>
+<path d="M58 151l-5 20c-.6 2.7 1.4 5 4.3 5h24l3.7-25M106 151l-1 25h24c3 0 4.8-2.5 4-5l-7-20" fill="url(#body)" stroke="#75604c" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M55 169h27v5H56q-3 0-1-5zm52 0h24q3 4 0 5h-24z" fill="url(#amber)"/>
+<path d="M50 109q-12 0-20 11L16 103m114 7q15 1 20-12l7-13" stroke="#d4c7b8" stroke-width="12" stroke-linecap="round"/>
+<path d="M16 103l-7-8 1-12 7 1 1 7 4-7 6 4-3 12-6 6" fill="url(#amber)" stroke="#8a4217" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M151 86l1-11 5-1 2 7 4-13 5 2-1 12 4-5 4 2-3 12-11 5-9-3" fill="url(#amber)" stroke="#8a4217" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M59 108h62l9 16-6 29-16 8H73l-17-8-6-29 9-16z" fill="url(#body)" stroke="#8f7160" stroke-width="1.6"/>
+<path d="M70 118h40v30H70z" rx="7" fill="#181818"/>
+<path d="M77 129h26M77 135h17" stroke="url(#rim)" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="103" cy="140" r="2.7" fill="#76cfa4"/>
+<path d="M78 114h24l-6 10H84z" fill="url(#amber)"/>
+<g>
+<circle cx="90" cy="63" r="48" fill="url(#body)" stroke="#665147" stroke-width="1.8"/>
+<circle cx="90" cy="63" r="44" stroke="#ff8a00" stroke-opacity=".28" stroke-width="1"/>
+<path d="M51 44q16-29 49-25" stroke="#fff" stroke-opacity=".18" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Exact original Solvera symbol; its three orange segments frame the expression. -->
+<image x="42" y="15" width="96" height="96" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAJFBMVEVMaXH/aQD/aQD/aQD/ZgD/agD/agD/agD/aAD/awD/agD/bwCVv2gSAAAACnRSTlMA/Eh0DNibtybqBiv3FwAAAAlwSFlzAAALEgAACxIB0t1+/AAAAw1JREFUaIHtWdmS5SAIvaDGhf//3ynJ5ha3JFXTVTlPt00LAgci5Pf78OHDh78EefnHE8JRaB0IlVoLfE4JLoqIwJwrBohILfiEdCmUIwIACsQhL5BT4q4ZUliW7hyQOJcF+RWvw95TgYqcl+68guVcX2hbBEdq3lFG+9OzJK9An0/0psCrINJm8vj2FO9hD2dIGywDkJ0yQpALxTvnjoOaeB1cGJ9eLPHxnQtohIeHDiOCAHVBnl7eEdCISRQBKMzDDuTyXXDKnUTBw4gDbeQSnANS+2NVfDzgpdwFEY0iEh2IMrEOTMK7AgC2KCOndobjeQum6AEg2o8ofOkr+tDMBgDAF0+x7TfCl9dcRWcYUpI7Lx50XP4laigRrcNJMnMQAOnCRtSZEUBKjjMICC7oITIjOpiUGQCVUubL4agJqQFQpUZGuLYJyQ5wtko9Y+OSG6R7GUgpMbCxIaVSg0hJDkA7aIlPG7mQhLirRMaFtxFmTOx1HYkztCe2t7PG62STGPhfHK8t1VPFIehK/N/QLjNCiGvqmc4s6PTQL62/lW3YfZSq4dibNOdVro74HV2jkZiJ8S+Lcr+CPvlJhfyvFMhXXfRGkPFtmuLbiWaiqvVCqZBntHx710sjRUer2OLGVq65QQW1XxVbMEL5/1911F8iW//rD78MtY5m2c2ov3BwlW6X8UGExMWuOmrUkP7WnNxz+8E34kZ6Lt2OL8MIVaeevD2jkYMSsD4nMKWL/ZB827r8zo0RwnECNa7vM2OEDZJrQKsBAVomA2eOvKZqCwWT85yguYB6E9jdv163R8BtLBpWIg1PCYMOcGZiJHx3ExdvIrBKKWX5Z9IIjYY6mxY5X2KdIyLaft6ZGBWmRRugPKYYnhiVxjkNDA69hjXA4FBtzbH35JfDfImJoeA6FerUAMck6d5g9gLTg1kOBLVU3Bktr8NxqqngEnLrhSAFqyjq4NvTE18QFJeepPjw9eYB8Qxc/M1trUEMrknw0CeW4yOR4jMzHKhHPxKtkAZRMHB7MXz48OHDn8E/LyVOQQEzFdEAAAAASUVORK5CYII=" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAJFBMVEVMaXH/aQD/aQD/aQD/ZgD/agD/agD/agD/aAD/awD/agD/bwCVv2gSAAAACnRSTlMA/Eh0DNibtybqBiv3FwAAAAlwSFlzAAALEgAACxIB0t1+/AAAAw1JREFUaIHtWdmS5SAIvaDGhf//3ynJ5ha3JFXTVTlPt00LAgci5Pf78OHDh78EefnHE8JRaB0IlVoLfE4JLoqIwJwrBohILfiEdCmUIwIACsQhL5BT4q4ZUliW7hyQOJcF+RWvw95TgYqcl+68guVcX2hbBEdq3lFG+9OzJK9An0/0psCrINJm8vj2FO9hD2dIGywDkJ0yQpALxTvnjoOaeB1cGJ9eLPHxnQtohIeHDiOCAHVBnl7eEdCISRQBKMzDDuTyXXDKnUTBw4gDbeQSnANS+2NVfDzgpdwFEY0iEh2IMrEOTMK7AgC2KCOndobjeQum6AEg2o8ofOkr+tDMBgDAF0+x7TfCl9dcRWcYUpI7Lx50XP4laigRrcNJMnMQAOnCRtSZEUBKjjMICC7oITIjOpiUGQCVUubL4agJqQFQpUZGuLYJyQ5wtko9Y+OSG6R7GUgpMbCxIaVSg0hJDkA7aIlPG7mQhLirRMaFtxFmTOx1HYkztCe2t7PG62STGPhfHK8t1VPFIehK/N/QLjNCiGvqmc4s6PTQL62/lW3YfZSq4dibNOdVro74HV2jkZiJ8S+Lcr+CPvlJhfyvFMhXXfRGkPFtmuLbiWaiqvVCqZBntHx710sjRUer2OLGVq65QQW1XxVbMEL5/1911F8iW//rD78MtY5m2c2ov3BwlW6X8UGExMWuOmrUkP7WnNxz+8E34kZ6Lt2OL8MIVaeevD2jkYMSsD4nMKWL/ZB827r8zo0RwnECNa7vM2OEDZJrQKsBAVomA2eOvKZqCwWT85yguYB6E9jdv163R8BtLBpWIg1PCYMOcGZiJHx3ExdvIrBKKWX5Z9IIjYY6mxY5X2KdIyLaft6ZGBWmRRugPKYYnhiVxjkNDA69hjXA4FBtzbH35JfDfImJoeA6FerUAMck6d5g9gLTg1kOBLVU3Bktr8NxqqngEnLrhSAFqyjq4NvTE18QFJeepPjw9eYB8Qxc/M1trUEMrknw0CeW4yOR4jMzHKhHPxKtkAZRMHB7MXz48OHDn8E/LyVOQQEzFdEAAAAASUVORK5CYII="/>
+<ellipse cx="81" cy="59" rx="3.5" ry="6" fill="#f9f4e8"/>
+<ellipse cx="101" cy="59" rx="3.5" ry="6" fill="#f9f4e8"/>
+<path d="M83 70q8 7 16 0" stroke="#ffb800" stroke-width="3" stroke-linecap="round"/>
+<path d="M73 50q7-5 13 0m12-1 9 1" stroke="#f7ce95" stroke-opacity=".72" stroke-width="1.8" stroke-linecap="round"/>
+<circle cx="63" cy="82" r="1.6" fill="#ffca9e"/><circle cx="119" cy="82" r="1.6" fill="#ffca9e"/>
+</g>
+<path d="M90 16V9" stroke="#a9a099" stroke-width="3" stroke-linecap="round"/>
+<circle cx="90" cy="6" r="4" fill="#ffb800"/>
+<path d="M142 19v16m-8-8h16M26 44v12m-6-6h12" stroke="#ffb800" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+</svg>
