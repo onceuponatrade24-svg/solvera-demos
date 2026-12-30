@@ -209,3 +209,6 @@ h1, h2, h3, h4, h5 { text-wrap: balance; }
 .world-dialog-inner{grid-template-columns:minmax(0,1fr);min-width:0;width:100%;box-sizing:border-box}
 .world-dialog-inner>*{min-width:0;max-width:100%}
 .world-dialog video{width:100%;min-width:0;max-width:100%;aspect-ratio:auto}
+
+.world-dialog{white-space:normal;overflow-wrap:anywhere}
+.world-dialog p{white-space:normal;overflow-wrap:anywhere}
