@@ -11,7 +11,8 @@
 import { google, ORGANIZADOR } from "@/lib/santiago/google";
 import { SITIO } from "@/lib/sitio";
 import { armarCorreo, DIAS_PASO, giroDe, type Firma } from "./correo";
-import { comando, guardar, leerTodos } from "./servidor";
+import { comando, guardar, guardarSiIgual, leerTodos, sigueIgual } from "./servidor";
+import { cabecera, cabecerasEntrega, decidirEntrega, esAvisoEntrega, type GmailMeta } from "./rebotes";
 import { VARIANTES, type Prospecto } from "./tipos";
 
 const GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me";
@@ -115,31 +116,58 @@ export async function prueba(p: Prospecto, variante: string) {
 /** Revisa los hilos con correo enviado: si alguien respondió, rebotó o pidió baja, lo marca y detiene la secuencia. */
 export type Respuesta = { empresa: string; ciudad: string; correo: string; estatus: string; de: string; texto: string };
 
+const metadatos = new URLSearchParams([["format", "metadata"], ...cabecerasEntrega.map((h) => ["metadataHeaders", h])] as [string, string][]);
+async function avisosRecientes(correo?: string): Promise<GmailMeta[]> {
+  const q = `{from:mailer-daemon@googlemail.com from:mailer-daemon@gmail.com} newer_than:30d${correo ? ` "${correo}"` : ""}`;
+  const lista = await google(`${GMAIL}/messages?${new URLSearchParams({ q, maxResults: "100" })}`);
+  const resultados: GmailMeta[] = [];
+  const items = (lista.messages ?? []) as { id: string }[];
+  for (let i = 0; i < items.length; i += 10) {
+    const ms = await Promise.all(items.slice(i, i + 10).map((x) => google(`${GMAIL}/messages/${x.id}?${metadatos}`)));
+    resultados.push(...ms.filter(esAvisoEntrega));
+  }
+  return resultados;
+}
+async function mensajesHilo(p: Prospecto): Promise<GmailMeta[]> {
+  const h = await google(`${GMAIL}/threads/${p.hilo}?${metadatos}`);
+  return h.messages ?? [];
+}
+function resultado(p: Prospecto, mensajes: GmailMeta[], avisos: GmailMeta[]): { n: Prospecto; respuesta: Respuesta } | null {
+  const ajenos = mensajes.filter((m) => !cabecera(m, "From").toLowerCase().includes(ORGANIZADOR) &&
+    !/mailer-daemon|postmaster|mail delivery/i.test(cabecera(m, "From")));
+  const de = ajenos.map((m) => cabecera(m, "From")).join(" ");
+  const texto = ajenos.map((m) => m.snippet ?? "").join(" ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const entrega = decidirEntrega([...mensajes, ...avisos], mensajes, p.correo, ORGANIZADOR, p.hilo);
+  const n: Prospecto = { ...p, respondio: hoyMx(), cambio: new Date().toISOString() };
+  if (ajenos.length && p.estatus !== "rebote") {
+    if (/^\s*(baja|no me interesa|no gracias|remove|unsubscribe)/i.test(texto)) n.estatus = /baja|remove|unsubscribe/i.test(texto) ? "baja" : "no-interesa";
+    else n.estatus = "respondio";
+    n.notas = `Respuesta ${hoyMx()}: ${texto.slice(0, 300)}${p.notas ? `\n${p.notas}` : ""}`;
+  } else if (entrega === "rebote" || entrega === "demora") {
+    // Don't reopen a previous permanent bounce based only on a delay. The
+    // legacy rows stay blocked until Dirección reviews them manually.
+    if (p.estatus === "rebote") return null;
+    n.estatus = entrega;
+    if (n.estatus === p.estatus) return null;
+    n.notas = p.notas; // leave existing notes unchanged
+  } else return null;
+  return { n, respuesta: { empresa: p.empresa, ciudad: p.ciudad, correo: p.correo, estatus: n.estatus, de: de || "Gmail", texto: texto.slice(0, 400) } };
+}
 export async function revisarRespuestas(limite = 120): Promise<Respuesta[]> {
   const todos = Object.values(await leerTodos());
-  const abiertos = todos.filter((p) => p.hilo && p.estatus === "en-secuencia").slice(0, limite);
-  const cambiados: Prospecto[] = [];
+  const abiertos = todos.filter((p) => p.hilo && (p.estatus === "en-secuencia" || p.estatus === "demora"))
+    .sort((a, b) => b.ultimoEnvio.localeCompare(a.ultimoEnvio)).slice(0, limite);
+  const avisos = await avisosRecientes().catch(() => [] as GmailMeta[]);
   const salida: Respuesta[] = [];
-  for (const p of abiertos) {
-    try {
-      const h = await google(`${GMAIL}/threads/${p.hilo}?format=metadata&metadataHeaders=From`);
-      const ajenos = (h.messages ?? []).filter((m: { payload?: { headers?: { name: string; value: string }[] } }) => {
-        const de = (m.payload?.headers ?? []).find((x) => /^from$/i.test(x.name))?.value ?? "";
-        return !de.toLowerCase().includes(ORGANIZADOR);
-      });
-      if (!ajenos.length) continue;
-      const de = ajenos.map((m: { payload?: { headers?: { name: string; value: string }[] } }) => (m.payload?.headers ?? []).find((x) => /^from$/i.test(x.name))?.value ?? "").join(" ");
-      const texto = ajenos.map((m: { snippet?: string }) => m.snippet ?? "").join(" ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
-      const n: Prospecto = { ...p, respondio: hoyMx(), cambio: new Date().toISOString() };
-      if (/mailer-daemon|postmaster|mail delivery/i.test(de)) n.estatus = "rebote";
-      else if (/^\s*(baja|no me interesa|no gracias|remove|unsubscribe)/i.test(texto)) n.estatus = /baja|remove|unsubscribe/i.test(texto) ? "baja" : "no-interesa";
-      else n.estatus = "respondio";
-      if (n.estatus !== "rebote") n.notas = `Respuesta ${hoyMx()}: ${texto.slice(0, 300)}${p.notas ? `\n${p.notas}` : ""}`;
-      cambiados.push(n);
-      salida.push({ empresa: p.empresa, ciudad: p.ciudad, correo: p.correo, estatus: n.estatus, de, texto: texto.slice(0, 400) });
-    } catch {}
+  for (let i = 0; i < abiertos.length; i += 8) {
+    const bloque = await Promise.all(abiertos.slice(i, i + 8).map(async (p) => {
+      try {
+        const r = resultado(p, await mensajesHilo(p), avisos);
+        return r && await guardarSiIgual(p, r.n) ? r.respuesta : null;
+      } catch { return null; }
+    }));
+    for (const r of bloque) if (r) salida.push(r);
   }
-  await guardar(cambiados);
   return salida;
 }
 
@@ -211,7 +239,7 @@ const ESTATUS_TEXTO: Record<string, string> = { respondio: "Respondió", "no-int
 
 /** Avisa a Dirección (a su propio correo) cuando un prospecto contesta. Los rebotes no se avisan. */
 export async function alertar(respuestas: Respuesta[]) {
-  const r = respuestas.filter((x) => x.estatus !== "rebote");
+  const r = respuestas.filter((x) => x.estatus !== "rebote" && x.estatus !== "demora");
   if (!r.length) return 0;
   const principal = r.find((x) => x.estatus === "respondio") ?? r[0];
   const asunto = r.length === 1 ? `🔔 Te contestó ${principal.empresa} (${principal.ciudad})` : `🔔 Te contestaron ${r.length} prospectos: ${principal.empresa} y más`;
@@ -249,6 +277,18 @@ export async function siguiente(): Promise<{ enviado: boolean; motivo?: string; 
     .filter((p) => diasEntre(p.ultimoEnvio || p.enviado, hoy) >= DIAS_PASO[p.paso + 1] - (DIAS_PASO[p.paso] ?? 0))
     .sort((a, b) => a.enviado.localeCompare(b.enviado))[0];
   if (toca) {
+    // Recheck immediately before each follow-up in case the hourly scan has not
+    // seen a split-thread DSN yet. Unavailable Gmail => no follow-up.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toca.correo)) return { enviado: false, motivo: "Correo inválido; revisar prospecto." };
+    try {
+      const [mensajes, avisos] = await Promise.all([mensajesHilo(toca), avisosRecientes(toca.correo)]);
+      const r = resultado(toca, mensajes, avisos);
+      if (r) {
+        await guardarSiIgual(toca, r.n);
+        return { enviado: false, motivo: "Seguimiento detenido por respuesta o aviso de entrega." };
+      }
+    } catch { return { enviado: false, motivo: "No pude verificar la entrega anterior; se detuvo el seguimiento." }; }
+    if (!(await sigueIgual(toca))) return { enviado: false, motivo: "La ficha cambió; vuelvo a revisar en el próximo intento." };
     const paso = toca.paso + 1;
     const t = armarCorreo(toca, paso, toca.variante, firmaDe(c));
     const asunto = armarCorreo(toca, 1, toca.variante, firmaDe(c)).asunto;

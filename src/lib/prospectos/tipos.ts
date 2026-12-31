@@ -41,6 +41,7 @@ export type Estatus =
   | "llamada"
   | "cliente"
   | "no-interesa"
+  | "demora"
   | "rebote"
   | "baja";
 
@@ -53,6 +54,7 @@ export const ESTATUS: { id: Estatus; nombre: string; color: string }[] = [
   { id: "llamada", nombre: "Videollamada agendada", color: "#0f8a4f" },
   { id: "cliente", nombre: "Cliente", color: "#ff6a00" },
   { id: "no-interesa", nombre: "No le interesa", color: "#d93025" },
+  { id: "demora", nombre: "Entrega demorada (pausa)", color: "#b45309" },
   { id: "rebote", nombre: "Correo rebotó", color: "#d93025" },
   { id: "baja", nombre: "Pidió no recibir más", color: "#d93025" },
 ];
@@ -67,7 +69,7 @@ export const VARIANTES: { id: string; nombre: string; asunto: string }[] = [
 ];
 
 /** Cuenta como "le escribimos" (para calcular porcentajes por versión de correo). */
-export const ESCRITOS: Estatus[] = ["en-secuencia", "respondio", "interesado", "llamada", "cliente", "no-interesa", "rebote", "baja"];
+export const ESCRITOS: Estatus[] = ["en-secuencia", "respondio", "interesado", "llamada", "cliente", "no-interesa", "demora", "rebote", "baja"];
 export const RESPONDIERON: Estatus[] = ["respondio", "interesado", "llamada", "cliente", "no-interesa", "baja"];
 export const INTERESADOS: Estatus[] = ["interesado", "llamada", "cliente"];
 export const LLAMADAS: Estatus[] = ["llamada", "cliente"];
