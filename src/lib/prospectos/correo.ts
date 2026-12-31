@@ -95,11 +95,11 @@ const GIROS: (Giro & { palabras: RegExp })[] = [
     demo: "/demos/asistente",
     problema: "En muchas escuelas y gimnasios se repiten todo el día las mismas preguntas por WhatsApp: precios, horarios, inscripciones y pagos.",
     solucion:
-      "En Solvera Labs armamos un asistente que contesta esas preguntas las 24 horas y un tablero para llevar inscripciones y cobranza en un solo lugar.",
+      "En Solvera Labs armamos un asistente que contesta esas preguntas las 24 horas.",
     dato: "contestar las mismas dudas por WhatsApp se lleva fácilmente una hora diaria de recepción, y en temporada de inscripciones mucho más.",
     extra: {
       texto: "También tenemos un tablero donde se ven inscripciones, pagos pendientes y seguimiento de cada alumno o socio.",
-      demo: "/demos/tablero",
+      demo: "/demos/academia",
     },
     tema: "mensajes e inscripciones",
   },
