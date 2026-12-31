@@ -97,6 +97,17 @@ export async function guardar(lista: Prospecto[]) {
   }
 }
 
+export async function sigueIgual(p: Prospecto): Promise<boolean> {
+  return (await comando(["HGET", CLAVE, p.id])) === JSON.stringify(p);
+}
+
+/** Guarda solo si la ficha sigue igual; respeta cambios manuales concurrentes. */
+export async function guardarSiIgual(anterior: Prospecto, siguiente: Prospecto): Promise<boolean> {
+  if (anterior.id !== siguiente.id) return false;
+  const script = "if redis.call('HGET',KEYS[1],ARGV[1]) == ARGV[2] then redis.call('HSET',KEYS[1],ARGV[1],ARGV[3]); return 1 else return 0 end";
+  return Number(await comando(["EVAL", script, 1, CLAVE, anterior.id, JSON.stringify(anterior), JSON.stringify(siguiente)])) === 1;
+}
+
 const txt = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 const fecha = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : "");
 
